@@ -4473,7 +4473,11 @@ class KarobarPlugin extends obsidian.Plugin {
 			for (const mutation of mutations) {
 				mutation.addedNodes.forEach(scan);
 				for (const [input, controller] of this._avakInputControllers) {
-					if (!input.isConnected) { controller.destroy(); this._avakInputControllers.delete(input); }
+					if (!input.isConnected) {
+						controller.destroy();
+						controller.button?.remove();
+						this._avakInputControllers.delete(input);
+					}
 				}
 			}
 		});
