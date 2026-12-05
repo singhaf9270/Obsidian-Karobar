@@ -42,8 +42,8 @@ const DEFAULT_SETTINGS = {
 	areasFolder: "Areas",
 	templatesFolder: "Templates",
 	settingsFolder: "Settings",
-	language: "fa",
-	calendarType: "jalali",
+	language: "en",
+	calendarType: "gregorian",
 	dateFormat: "YYYY-MM-DD",
 	sidebarLocation: "inside", // "inside" | "left" | "right"
 	enableAnimations: true,
