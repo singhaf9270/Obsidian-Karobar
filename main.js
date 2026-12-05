@@ -4483,7 +4483,10 @@ class KarobarPlugin extends obsidian.Plugin {
 	teardownAvakVoiceTyping() {
 		if (this._avakObserver) { this._avakObserver.disconnect(); this._avakObserver = null; }
 		if (this._avakInputControllers) {
-			for (const controller of this._avakInputControllers.values()) controller.destroy();
+			for (const controller of this._avakInputControllers.values()) {
+				controller.destroy();
+				controller.button?.remove();
+			}
 			this._avakInputControllers.clear();
 		}
 		this._avakApi = null;
