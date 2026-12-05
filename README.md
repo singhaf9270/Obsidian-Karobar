@@ -34,6 +34,7 @@ Karobar keeps your planning inside your vault. Tasks, projects, and areas are st
 - **رابط دوزبانه:** پشتیبانی از فارسی راست‌به‌چپ و انگلیسی چپ‌به‌راست
 - **طراحی واکنش‌گرا:** پشتیبانی از محیط دسکتاپ و موبایل
 - **ذخیره‌سازی محلی:** نگهداری اطلاعات در فایل‌های Markdown داخل Vault
+- **تایپ صوتی با Avak:** با نصب افزونه آواک، کنار فیلدهای متنی کاروبار دکمه میکروفون ظاهر می‌شود و می‌توانید عنوان وظایف، توضیحات، برچسب‌ها و اطلاعات پروژه‌ها را با صدا وارد کنید.
 
 ## Features
 
@@ -86,6 +87,18 @@ Karobar supports daily, weekly, monthly, and yearly recurrence, selected weekday
 2. Create a folder named `karobar` inside your vault's `.obsidian/plugins/` directory.
 3. Copy `main.js`, `manifest.json`, and `styles.css` into that folder.
 4. Reload Obsidian and enable **Karobar** from Community plugins.
+
+## Voice typing with Avak
+
+Karobar can integrate with [Avak](https://github.com/singhaf9270/Obsidian--Avak) for offline voice typing. When both plugins are installed and enabled, microphone buttons appear automatically beside supported text fields in Karobar, including task titles, notes, tags, project and area details, quick entry, and search.
+
+No code changes or manual setup are required in Karobar. You can enable or disable this integration in **Settings → Karobar → Avak voice typing**. Avak must expose public API version 3 or later. Voice typing is optional; Karobar works normally when Avak is not installed.
+
+## تایپ صوتی با آواک
+
+کاروبار از افزونه [Avak](https://github.com/singhaf9270/Obsidian--Avak) برای تایپ صوتی آفلاین پشتیبانی می‌کند. با نصب و فعال‌بودن هر دو افزونه، دکمه میکروفون به‌صورت خودکار کنار فیلدهای متنی پشتیبانی‌شده در کاروبار نمایش داده می‌شود؛ از جمله عنوان وظایف، توضیحات، برچسب‌ها، اطلاعات پروژه و حوزه، ثبت سریع و جست‌وجو.
+
+برای استفاده از این قابلیت به تغییر کد یا تنظیمات دستی نیاز ندارید. می‌توانید آن را از مسیر **تنظیمات ← کاروبار ← تایپ صوتی با آواک** فعال یا غیرفعال کنید. آواک باید API عمومی نسخه ۳ یا بالاتر را ارائه کند. نصب آواک اختیاری است و کاروبار بدون آن نیز مانند قبل کار می‌کند.
 
 ## Getting started
 
