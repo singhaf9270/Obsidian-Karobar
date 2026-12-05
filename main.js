@@ -4191,36 +4191,100 @@ class KarobarSettingTab extends obsidian.PluginSettingTab {
 		new obsidian.Setting(containerEl).setName(t(lang, "tasksFolder")).addText((text) => text.setValue(s.tasksFolder).onChange(async (v) => { s.tasksFolder = v.trim() || "Tasks"; await onFolderChange(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "projectsFolder")).addText((text) => text.setValue(s.projectsFolder).onChange(async (v) => { s.projectsFolder = v.trim() || "Projects"; await onFolderChange(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "areasFolder")).addText((text) => text.setValue(s.areasFolder).onChange(async (v) => { s.areasFolder = v.trim() || "Areas"; await onFolderChange(); }));
-		// --- Community & Developer Support ---
-		const support = containerEl.createDiv({ cls: "karobar-support-footer" });
-		support.createEl("h3", { text: lang === "fa" ? "🌱 همراه ما باشید" : "🌱 Follow & Support" });
-		support.createEl("p", { text: lang === "fa"
-			? "برای آموزش‌های بیشتر درباره Obsidian، معرفی افزونه‌ها و ترفندهای مدیریت دانش شخصی، کانال‌های ما را دنبال کنید."
-			: "Follow our channels for more Obsidian tutorials, plugin recommendations, productivity tips, and personal knowledge management." });
-		const channels = support.createDiv({ cls: "karobar-support-links" });
-		[
-			{ label: "Telegram", url: "https://t.me/obsidiantut" },
-			{ label: "Bale", url: "https://ble.ir/obsidiantut" },
-			{ label: "YouTube", url: "https://youtube.com/@obsidiantut" },
-		].forEach(({ label, url }) => {
-			const link = channels.createEl("a", { text: label, href: url, cls: "karobar-support-link" });
-			link.setAttr("target", "_blank");
-			link.setAttr("rel", "noopener noreferrer");
-		});
-		const developer = support.createDiv({ cls: "karobar-support-developer" });
-		developer.createEl("span", { text: lang === "fa" ? "توسعه‌دهنده: " : "Developer: " });
-		const author = developer.createEl("a", { text: "Saeed Ghobadi", href: "https://github.com/saeedghobadi" });
-		author.setAttr("target", "_blank");
-		author.setAttr("rel", "noopener noreferrer");
-		const donate = support.createEl("a", {
-			text: lang === "fa" ? "❤️ حمایت از توسعه‌دهنده" : "❤️ Support the Developer",
-			href: "https://reymit.ir/singhaf9270",
-			cls: "karobar-support-donate",
-		});
-		donate.setAttr("target", "_blank");
-		donate.setAttr("rel", "noopener noreferrer");
+		// Exact support section ported from Hormuz Habit, including original SVG paths and styles.
+		renderCreatorSupport(containerEl, lang);
 
 	}
+}
+
+function renderCreatorSupport(container, language) {
+  const fa = language === 'fa';
+  const doc = container.ownerDocument;
+  function el(parent, tag, cls, text) {
+    const node = doc.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+  function link(parent, cls, url, label) {
+    const node = el(parent, 'a', cls);
+    node.setAttribute('href', url);
+    node.setAttribute('target', '_blank');
+    node.setAttribute('rel', 'noopener noreferrer');
+    node.setAttribute('aria-label', label);
+    return node;
+  }
+  function logo(parent, type) {
+    const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', type === 'bale' ? '0 0 64 64' : '0 0 24 24');
+    svg.setAttribute('width', '28');
+    svg.setAttribute('height', '28');
+    svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs) {
+      const node = doc.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      svg.appendChild(node);
+    }
+    if (type === 'bale') {
+      shape('circle', { cx: '32', cy: '32', r: '30', fill: '#22A06B' });
+      shape('path', { d: 'M20 33 L28 41 L46 23', fill: 'none', stroke: '#fff', 'stroke-width': '6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    } else if (type === 'telegram') {
+      shape('path', { fill: '#229ED9', d: 'M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z' });
+    } else if (type === 'youtube') {
+      shape('path', { fill: '#FF0000', d: 'M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z' });
+      shape('path', { fill: '#fff', d: 'M9.6 8.4v7.2l6.2-3.6z' });
+    } else {
+      shape('path', { d: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+    }
+    parent.appendChild(svg);
+  }
+  const root = el(container, 'section', 'ot-support');
+  root.setAttribute('dir', fa ? 'rtl' : 'ltr');
+  root.setAttribute('aria-label', fa ? 'ارتباط با ما و حمایت' : 'Connect and support');
+  el(root, 'style', '', `
+    .ot-support{margin-block:32px 16px;color:var(--text-normal)}
+    .ot-support .ot-contact-heading{margin:0 0 6px;font-size:1.1em;font-weight:650;color:var(--text-normal)}
+    .ot-support .ot-contact-intro{margin:0 0 16px;font-size:.88em;line-height:1.8;color:var(--text-muted)}
+    .ot-support .ot-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .ot-support a.ot-channel{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:18px 5px 12px;border:1px solid var(--background-modifier-border);border-radius:14px;background:var(--background-primary);color:var(--text-normal);text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.025)}
+    .ot-support .ot-channel-logo{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--background-secondary)}
+    .ot-support .ot-channel-logo svg{display:block;width:28px;height:28px;flex:none}
+    .ot-support .ot-channel-name{font-size:.88em;font-weight:650;line-height:1.5;text-align:center}
+    .ot-support .ot-channel-handle{font-size:clamp(9px,2.4vw,11px);color:var(--text-muted);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+    .ot-support .ot-channel-join{margin-top:3px;font-size:.78em;color:var(--text-muted);line-height:1.8}
+    .ot-support .ot-donation{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px;padding:18px;border:1px solid var(--background-modifier-border);border-radius:14px;background:var(--background-secondary)}
+    .ot-support .ot-donation-symbol{display:flex;align-items:center;justify-content:center;flex:0 0 42px;height:42px;border:1px solid var(--background-modifier-border);border-radius:50%;background:var(--background-primary);color:var(--text-accent)}
+    .ot-support .ot-donation-symbol svg{width:21px;height:21px}
+    .ot-support .ot-donation-copy{flex:1 1 150px;min-width:0}
+    .ot-support .ot-donation-title{margin:0 0 4px;font-size:.95em;font-weight:650;color:var(--text-normal)}
+    .ot-support .ot-donation-desc{margin:0;font-size:.82em;line-height:1.9;color:var(--text-muted)}
+    .ot-support a.ot-donation-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 18px;border-radius:9px;background:var(--interactive-accent);color:var(--text-on-accent);font-size:.85em;font-weight:600;text-decoration:none;white-space:nowrap;margin-inline-start:auto}
+    .ot-support a:focus-visible{outline:2px solid var(--interactive-accent);outline-offset:4px}
+  `);
+  el(root, 'h3', 'ot-contact-heading', fa ? 'همراه ما باشید' : 'Stay connected');
+  el(root, 'p', 'ot-contact-intro', fa ? 'آموزش‌ها، تازه‌ها و نکته‌های کاربردی ابسیدین را در کانال‌های ما دنبال کنید.' : 'Follow our channels for Obsidian tutorials, updates and practical tips.');
+  const grid = el(root, 'div', 'ot-channel-grid');
+  const channels = [
+    ['bale', fa ? 'بله' : 'Bale', 'https://ble.ir/obsidiantut'],
+    ['telegram', fa ? 'تلگرام' : 'Telegram', 'https://t.me/obsidiantut'],
+    ['youtube', fa ? 'یوتیوب' : 'YouTube', 'https://youtube.com/@obsidiantut']
+  ];
+  for (const [type, name, url] of channels) {
+    const card = link(grid, 'ot-channel', url, (fa ? 'عضویت در کانال ' : 'Join our ') + name);
+    logo(el(card, 'span', 'ot-channel-logo'), type);
+    el(card, 'span', 'ot-channel-name', name);
+    const handle = el(card, 'span', 'ot-channel-handle', '@obsidiantut');
+    handle.setAttribute('dir', 'ltr');
+    el(card, 'span', 'ot-channel-join', fa ? 'عضویت در کانال ↗' : 'Join channel ↗');
+  }
+  const donate = el(root, 'div', 'ot-donation');
+  logo(el(donate, 'span', 'ot-donation-symbol'), 'heart');
+  const copy = el(donate, 'div', 'ot-donation-copy');
+  el(copy, 'h4', 'ot-donation-title', fa ? 'با همراهی شما، ادامه می‌دهیم' : 'Help this project grow');
+  el(copy, 'p', 'ot-donation-desc', fa ? 'اگر این افزونه برایتان مفید بوده، می‌توانید از ادامهٔ توسعهٔ آن حمایت کنید.' : 'If this plugin helps you, consider supporting its continued development.');
+  const button = link(donate, 'ot-donation-button', 'https://reymit.ir/singhaf9270', fa ? 'حمایت مالی از سازنده در ریمیت' : 'Support the creator on Reymit');
+  button.textContent = fa ? 'حمایت مالی ↗' : 'Donate ↗';
 }
 
 class KarobarPlugin extends obsidian.Plugin {
