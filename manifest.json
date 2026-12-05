@@ -6,5 +6,6 @@
   "description": "A minimal, bilingual (Persian/English) Task, Project, and Area manager for Obsidian, inspired by Things 3. Built natively on Markdown with Jalali & Gregorian calendar support.",
   "author": "saeedghobadi",
   "authorUrl": "https://github.com/saeedghobadi",
-  "isDesktopOnly": false
+  "isDesktopOnly": false,
+  "fundingUrl": "https://reymit.ir/singhaf9270"
 }
