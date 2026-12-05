@@ -72,6 +72,7 @@ const DEFAULT_SETTINGS = {
 	showProjectPieProgress: true,
 	accentColor: "",
 	openDashboardOnStartup: false,
+	enableAvakVoiceTyping: true,
 };
 
 // ============================================================================
@@ -263,6 +264,8 @@ const I18N_EN = {
 	yesterday: "Yesterday",
 	earlier: "Earlier",
 	noCompletedTasks: "No completed tasks yet.",
+	avakVoiceTyping: "Avak voice typing",
+	avakVoiceTypingDesc: "Show a microphone button beside Karobar text fields when Avak is installed and enabled.",
 };
 
 const I18N_FA = {
@@ -448,6 +451,8 @@ const I18N_FA = {
 	yesterday: "دیروز",
 	earlier: "پیش‌تر",
 	noCompletedTasks: "هنوز وظیفه‌ای تکمیل نشده است.",
+	avakVoiceTyping: "تایپ صوتی با آواک",
+	avakVoiceTypingDesc: "در صورت نصب و فعال بودن افزونه Avak، کنار فیلدهای متنی کاروبار دکمه میکروفون نمایش داده شود.",
 };
 
 function t(lang, key) { return (lang === "fa" ? I18N_FA[key] : I18N_EN[key]) || key; }
@@ -4108,7 +4113,7 @@ class KarobarSettingTab extends obsidian.PluginSettingTab {
 		);
 		new obsidian.Setting(containerEl).setName(t(lang, "language")).addDropdown((dd) =>
 			dd.addOption("fa", "فارسی (RTL)").addOption("en", "English (LTR)").setValue(s.language)
-				.onChange(async (v) => { s.language = v; await this.plugin.saveSettings(); this.display(); })
+				.onChange(async (v) => { s.language = v; await this.plugin.saveSettings(); this.plugin.refreshAvakVoiceTyping(); this.display(); })
 		);
 		new obsidian.Setting(containerEl).setName(t(lang, "calendarType")).addDropdown((dd) =>
 			dd.addOption("jalali", t(lang, "jalali")).addOption("gregorian", t(lang, "gregorian")).setValue(s.calendarType)
@@ -4131,6 +4136,12 @@ class KarobarSettingTab extends obsidian.PluginSettingTab {
 			.addToggle((tg) => tg.setValue(s.enableInlineExpand !== false).onChange(async (v) => { s.enableInlineExpand = v; await this.plugin.saveSettings(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "showProjectPieProgress")).setDesc(t(lang, "showProjectPieProgressDesc"))
 			.addToggle((tg) => tg.setValue(s.showProjectPieProgress !== false).onChange(async (v) => { s.showProjectPieProgress = v; await this.plugin.saveSettings(); }));
+		new obsidian.Setting(containerEl).setName(t(lang, "avakVoiceTyping")).setDesc(t(lang, "avakVoiceTypingDesc"))
+			.addToggle((tg) => tg.setValue(s.enableAvakVoiceTyping !== false).onChange(async (v) => {
+				s.enableAvakVoiceTyping = v;
+				await this.plugin.saveSettings();
+				if (v) this.plugin.setupAvakVoiceTyping(); else this.plugin.teardownAvakVoiceTyping();
+			}));
 		new obsidian.Setting(containerEl).setName(t(lang, "showAreaButtonsOnTasks")).setDesc(t(lang, "showAreaButtonsOnTasksDesc"))
 			.addToggle((tg) => tg.setValue(s.showAreaButtonsOnTasks).onChange(async (v) => { s.showAreaButtonsOnTasks = v; await this.plugin.saveSettings(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "showAreaFilterBar")).setDesc(t(lang, "showAreaFilterBarDesc"))
@@ -4313,6 +4324,9 @@ class KarobarPlugin extends obsidian.Plugin {
 		this.addCommand({ id: "karobar-new-project", name: "Create New Project", callback: () => new ProjectModal(this.app, this.vaultManager, this.settings).open() });
 		this.addCommand({ id: "karobar-quick-find", name: "Quick Find (Jump to Task / Project / Area)", hotkeys: [{ modifiers: ["Mod", "Shift"], key: "k" }], callback: () => new QuickFindModal(this.app, this).open() });
 		this.addSettingTab(new KarobarSettingTab(this.app, this));
+		this.registerEvent(this.app.workspace.on("avak:api-ready", () => this.setupAvakVoiceTyping()));
+		this.registerEvent(this.app.workspace.on("avak:api-unavailable", () => this.teardownAvakVoiceTyping()));
+		this.app.workspace.onLayoutReady(() => this.setupAvakVoiceTyping());
 
 		this.app.workspace.onLayoutReady(async () => {
 			await this.vaultManager.initializeVaultStructure();
@@ -4400,10 +4414,84 @@ class KarobarPlugin extends obsidian.Plugin {
 		this.registerEvent(this.app.vault.on("rename", onFileChange));
 	}
 	onunload() {
+		this.teardownAvakVoiceTyping();
 		closeActivePortal();
 		document.body.classList.remove("karobar-animations-disabled");
 		this.app.workspace.detachLeavesOfType(VIEW_TYPE_KAROBAR);
 		this.app.workspace.detachLeavesOfType(VIEW_TYPE_KAROBAR_SIDEBAR);
+	}
+
+	setupAvakVoiceTyping() {
+		if (this.settings.enableAvakVoiceTyping === false) { this.teardownAvakVoiceTyping(); return; }
+		const api = this.app.plugins?.plugins?.["voice-type"]?.api || window.AvakPlugins?.avak;
+		if (!api || api.version < 3 || typeof api.attachToInput !== "function") return;
+		if (this._avakObserver && this._avakApi === api) return;
+		this.teardownAvakVoiceTyping();
+		this._avakApi = api;
+		this._avakInputControllers = new Map();
+		const selector = [
+			".karobar-root input[type='text']", ".karobar-root input[type='search']", ".karobar-root textarea",
+			".karobar-modal-container input[type='text']", ".karobar-modal-container input[type='search']", ".karobar-modal-container textarea",
+			".karobar-portal-popup input[type='text']", ".karobar-portal-popup textarea",
+		].join(",");
+		const attach = (input) => {
+			if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
+			if (!input.isConnected || input.disabled || input.readOnly || input.classList.contains("karobar-dp-input")) return;
+			if (this._avakInputControllers.has(input)) return;
+			const button = input.ownerDocument.createElement("button");
+			button.type = "button";
+			button.className = "karobar-avak-mic-btn";
+			button.textContent = "🎙";
+			button.title = this.settings.language === "fa" ? "شروع تایپ صوتی با آواک" : "Start voice typing with Avak";
+			button.setAttribute("aria-label", button.title);
+			button.addEventListener("pointerdown", (event) => event.preventDefault());
+			input.insertAdjacentElement("afterend", button);
+			try {
+				const controller = api.attachToInput(input, {
+					button,
+					language: this.settings.language === "fa" ? "fa" : "en",
+					buttonText: "🎙",
+					stopButtonText: "■",
+					title: this.settings.language === "fa" ? "شروع تایپ صوتی با آواک" : "Start voice typing with Avak",
+					stopTitle: this.settings.language === "fa" ? "توقف تایپ صوتی" : "Stop voice typing",
+					onStateChange: (state) => button.classList.toggle("is-recording", state === "recording"),
+					onError: (error) => new obsidian.Notice((this.settings.language === "fa" ? "خطای آواک: " : "Avak: ") + error),
+				});
+				this._avakInputControllers.set(input, controller);
+			} catch (error) {
+				button.remove();
+				console.warn("Karobar: could not attach Avak to a text field.", error);
+			}
+		};
+		const scan = (node) => {
+			if (!node || node.nodeType !== 1) return;
+			if (node.matches?.(selector)) attach(node);
+			node.querySelectorAll?.(selector).forEach(attach);
+		};
+		scan(document.body);
+		this._avakObserver = new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				mutation.addedNodes.forEach(scan);
+				for (const [input, controller] of this._avakInputControllers) {
+					if (!input.isConnected) { controller.destroy(); this._avakInputControllers.delete(input); }
+				}
+			}
+		});
+		this._avakObserver.observe(document.body, { childList: true, subtree: true });
+	}
+
+	teardownAvakVoiceTyping() {
+		if (this._avakObserver) { this._avakObserver.disconnect(); this._avakObserver = null; }
+		if (this._avakInputControllers) {
+			for (const controller of this._avakInputControllers.values()) controller.destroy();
+			this._avakInputControllers.clear();
+		}
+		this._avakApi = null;
+	}
+
+	refreshAvakVoiceTyping() {
+		this.teardownAvakVoiceTyping();
+		this.setupAvakVoiceTyping();
 	}
 
 	syncAnimationClass() {
