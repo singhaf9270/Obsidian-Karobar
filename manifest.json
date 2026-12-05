@@ -1,7 +1,7 @@
 {
   "id": "karobar",
   "name": "Karobar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.5.0",
   "description": "Karobar is a minimal, bilingual (Persian/English) task, project, and area management plugin for Obsidian, inspired by Things 3. Built natively on Markdown, it supports both Jalali and Gregorian calendars.",
   "author": "saeedghobadi",
