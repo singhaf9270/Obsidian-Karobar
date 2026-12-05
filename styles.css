@@ -1,0 +1,3425 @@
+/* ============================================================================
+   Karobar (کاروبار) v1.9.3 — Modern Refined Design System
+   Scope: .karobar-root, .karobar-modal, .karobar-portal-popup, .karobar-settings-tab
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   ---------------------------------------------------------------------------- */
+.karobar-root,
+.karobar-modal,
+.karobar-portal-popup,
+.karobar-settings-tab {
+	/* Semantic colors */
+	--karobar-blue: var(--color-blue, #3b82f6);
+	--karobar-yellow: var(--color-yellow, #f59e0b);
+	--karobar-red: var(--color-red, #ef4444);
+	--karobar-teal: var(--color-cyan, #14b8a6);
+	--karobar-sand: var(--color-base-50, #a8a29e);
+	--karobar-green: var(--color-green, #10b981);
+
+	/* Surfaces */
+	--karobar-surface: var(--background-primary);
+	--karobar-surface-raised: var(--background-secondary);
+	--karobar-surface-sunken: var(--background-secondary-alt, var(--background-secondary));
+	--karobar-border: var(--background-modifier-border);
+	--karobar-border-hover: var(--background-modifier-border-hover, var(--background-modifier-border));
+	--karobar-hover: var(--background-modifier-hover);
+	--karobar-active: var(--background-modifier-active-hover, var(--background-modifier-hover));
+
+	/* Accent */
+	--karobar-accent: var(--interactive-accent);
+	--karobar-accent-hover: var(--interactive-accent-hover, var(--interactive-accent));
+	--karobar-on-accent: var(--text-on-accent);
+
+	/* Text */
+	--karobar-text: var(--text-normal);
+	--karobar-text-muted: var(--text-muted);
+	--karobar-text-faint: var(--text-faint);
+
+	/* Geometry */
+	--karobar-radius-sm: 7px;
+	--karobar-radius-md: 10px;
+	--karobar-radius-lg: 13px;
+	--karobar-radius-xl: 18px;
+	--karobar-radius-pill: 999px;
+
+	/* Motion */
+	--karobar-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--karobar-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--karobar-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--karobar-dur-fast: 130ms;
+	--karobar-dur-base: 190ms;
+	--karobar-dur-slow: 280ms;
+
+	/* Typography */
+	--karobar-font: var(--font-interface);
+	--karobar-title-size: 18px;
+	--karobar-label-size: 11.5px;
+	--karobar-body-size: 13px;
+
+	/* Shadows */
+	--karobar-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.05);
+	--karobar-shadow-popover:
+		0 18px 46px rgba(0, 0, 0, 0.18),
+		0 3px 12px rgba(0, 0, 0, 0.06);
+	--karobar-shadow-modal:
+		0 26px 84px rgba(0, 0, 0, 0.24),
+		0 6px 18px rgba(0, 0, 0, 0.08);
+	--karobar-focus-ring: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+
+	font-family: var(--karobar-font);
+	color: var(--karobar-text);
+	cursor: default;
+}
+
+.karobar-root,
+.karobar-root *,
+.karobar-modal,
+.karobar-modal *,
+.karobar-portal-popup,
+.karobar-portal-popup * {
+	box-sizing: border-box;
+}
+
+/* ----------------------------------------------------------------------------
+   2. GLOBAL CURSOR & SELECTION RULES
+   ---------------------------------------------------------------------------- */
+.karobar-root *,
+.karobar-modal *,
+.karobar-portal-popup * { cursor: default; }
+
+.karobar-root input,
+.karobar-root textarea,
+.karobar-root select,
+.karobar-modal input,
+.karobar-modal textarea,
+.karobar-modal select,
+.karobar-portal-popup input { cursor: text; user-select: text; }
+
+.karobar-root select,
+.karobar-modal select { cursor: pointer; }
+
+.karobar-root button,
+.karobar-root a,
+.karobar-root [role="button"],
+.karobar-root [role="checkbox"],
+.karobar-root .karobar-nav-item,
+.karobar-root .karobar-task-row,
+.karobar-root .karobar-project-row,
+.karobar-root .karobar-sidebar-section-toggle,
+.karobar-modal button,
+.karobar-modal [role="checkbox"],
+.karobar-modal .karobar-color-custom-btn,
+.karobar-portal-popup button { cursor: pointer; }
+
+.karobar-task-title,
+.karobar-project-desc,
+.karobar-modal-notes,
+.karobar-event-subtitle,
+.karobar-donut-info,
+.karobar-metric-text { user-select: text; }
+
+/* ----------------------------------------------------------------------------
+   3. ROOT DASHBOARD & SIDEBAR
+   ---------------------------------------------------------------------------- */
+.karobar-root {
+	position: relative;
+	isolation: isolate;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	background-color: var(--karobar-surface);
+	color: var(--karobar-text);
+	overscroll-behavior: contain;
+}
+
+.karobar-layout {
+	position: relative;
+	display: flex;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+
+/* Sidebar */
+.karobar-sidebar {
+	width: 254px;
+	min-width: 215px;
+	background: linear-gradient(180deg, var(--karobar-surface-raised) 0%, color-mix(in srgb, var(--karobar-surface-raised) 86%, var(--karobar-surface)) 100%);
+	border-inline-end: 1px solid var(--karobar-border);
+	padding: 14px 10px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.karobar-sidebar.is-docked {
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	border-inline-end: none;
+	background: transparent;
+	padding: 10px 8px;
+}
+
+.karobar-brand-header {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 4px 10px 10px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-brand-icon { display: flex; color: var(--karobar-accent); }
+.karobar-brand-title { font-size: 16px; font-weight: 750; letter-spacing: -0.015em; }
+
+.karobar-nav-group { display: flex; flex-direction: column; gap: 2px; }
+.karobar-nav-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border-radius: var(--karobar-radius-md);
+	font-size: 13.5px;
+	color: var(--karobar-text);
+	transition: background-color var(--karobar-dur-base) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-nav-item:hover { background-color: var(--karobar-hover); }
+.karobar-nav-item.is-active {
+	background-color: color-mix(in srgb, var(--item-color, var(--karobar-accent)) 12%, var(--karobar-active));
+	font-weight: 650;
+}
+.karobar-nav-icon { display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; }
+.karobar-nav-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karobar-nav-badge {
+	font-size: 11px;
+	color: var(--karobar-text-muted);
+	font-weight: 650;
+	padding: 1px 6px;
+	border-radius: var(--karobar-radius-pill);
+	background: color-mix(in srgb, var(--karobar-surface) 75%, transparent);
+}
+.karobar-nav-status-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.karobar-sidebar-section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 10px;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: var(--karobar-text-muted);
+}
+.karobar-sidebar-section-toggle { user-select: none; }
+.karobar-sidebar-section-toggle:hover { color: var(--karobar-text); }
+.karobar-sidebar-header-actions { display: flex; align-items: center; gap: 3px; }
+
+.karobar-mini-btn {
+	background: transparent;
+	border: none;
+	color: var(--karobar-text-muted);
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 15px;
+	border-radius: var(--karobar-radius-sm);
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease;
+}
+.karobar-mini-btn svg { width: 13px; height: 13px; }
+.karobar-mini-btn:hover { background-color: var(--karobar-hover); color: var(--karobar-text); }
+.karobar-mini-btn.is-filtered {
+	color: var(--karobar-accent);
+	background-color: color-mix(in srgb, var(--karobar-accent) 14%, transparent);
+}
+
+/* Main Column */
+.karobar-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.karobar-topbar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 24px;
+	border-bottom: 1px solid var(--karobar-border);
+	background: color-mix(in srgb, var(--karobar-surface) 92%, transparent);
+	backdrop-filter: blur(8px);
+}
+.karobar-search {
+	flex: 1;
+	max-width: 380px;
+	min-width: 0;
+	border-radius: var(--karobar-radius-md);
+}
+.karobar-primary-btn {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent, #ffffff);
+	border: 1px solid transparent;
+	border-radius: var(--karobar-radius-md);
+	padding: 7px 15px;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+	transition: background-color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease, box-shadow var(--karobar-dur-fast) ease;
+}
+.karobar-primary-btn:hover {
+	background-color: var(--interactive-accent-hover, var(--interactive-accent));
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.karobar-primary-btn:active { transform: scale(0.97); }
+
+.karobar-content {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
+	-webkit-overflow-scrolling: touch;
+	padding: 24px 32px;
+	max-width: 920px;
+	width: 100%;
+	margin: 0 auto;
+	animation: karobarFadeSlideIn var(--karobar-dur-base) var(--karobar-ease);
+}
+
+/* Headers */
+.karobar-hero-header { margin-bottom: 14px; }
+.karobar-hero-title-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.karobar-hero-icon { display: flex; align-items: center; justify-content: center; }
+.karobar-hero-icon svg { width: 22px; height: 22px; }
+.karobar-hero-header h1,
+.karobar-view-header h1 { margin: 0; font-size: 22.5px; font-weight: 750; letter-spacing: -0.02em; }
+.karobar-view-header { margin-bottom: 14px; }
+.karobar-date-subtitle { color: var(--karobar-text-muted); font-size: 13px; margin: 4px 0 8px; }
+.karobar-holiday-badge,
+.karobar-section-title.is-holiday { color: var(--karobar-red); font-weight: 650; }
+.karobar-event-subtitle { font-size: 12px; color: var(--karobar-text-muted); margin-bottom: 10px; }
+
+.karobar-dashboard-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.karobar-stat-pill {
+	font-size: 12px;
+	font-weight: 550;
+	padding: 4px 12px;
+	border-radius: var(--karobar-radius-pill);
+	background-color: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+	color: var(--karobar-text-muted);
+}
+
+.karobar-progress-track {
+	height: 7px;
+	width: 100%;
+	background-color: var(--karobar-border);
+	border-radius: var(--karobar-radius-pill);
+	overflow: hidden;
+	margin-bottom: 18px;
+}
+.karobar-progress-fill {
+	height: 100%;
+	background-color: var(--karobar-accent);
+	border-radius: var(--karobar-radius-pill);
+	transition: width 400ms var(--karobar-ease);
+}
+
+/* ----------------------------------------------------------------------------
+   4. AREA QUICK-FILTER BAR & COLORED AREA/PROJECT BUTTONS
+   ---------------------------------------------------------------------------- */
+.karobar-area-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 7px;
+	margin: 0 0 16px;
+}
+
+.karobar-area-pill-btn {
+	--area-color: var(--karobar-accent);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 12px;
+	border-radius: var(--karobar-radius-pill);
+	border: 1px solid color-mix(in srgb, var(--area-color) 32%, var(--karobar-border));
+	background: color-mix(in srgb, var(--area-color) 9%, var(--karobar-surface));
+	color: var(--area-color);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
+	transition: transform var(--karobar-dur-fast) ease, background var(--karobar-dur-base) ease, border-color var(--karobar-dur-base) ease, box-shadow var(--karobar-dur-base) ease;
+}
+.karobar-area-pill-btn:hover {
+	background: color-mix(in srgb, var(--area-color) 17%, var(--karobar-surface));
+	border-color: color-mix(in srgb, var(--area-color) 55%, var(--karobar-border));
+}
+.karobar-area-pill-btn:active { transform: scale(0.96); }
+.karobar-area-pill-btn.is-active {
+	background: var(--area-color);
+	border-color: var(--area-color);
+	color: #ffffff;
+	box-shadow: 0 3px 10px color-mix(in srgb, var(--area-color) 32%, transparent);
+}
+.karobar-area-pill-btn.is-all {
+	border-color: var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text-muted);
+}
+.karobar-area-pill-btn.is-all.is-active {
+	background: var(--karobar-accent);
+	border-color: var(--karobar-accent);
+	color: var(--karobar-on-accent);
+}
+.karobar-area-pill-icon { display: inline-flex; align-items: center; }
+.karobar-area-pill-icon svg { width: 13px; height: 13px; }
+
+/* Colored Area & Project buttons inside Task Rows & Headers */
+.karobar-area-chip-btn,
+.karobar-project-chip-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 9px;
+	border-radius: var(--karobar-radius-pill);
+	font-size: 11px;
+	font-weight: 650;
+	line-height: 1.45;
+	transition: transform var(--karobar-dur-fast) ease, filter var(--karobar-dur-fast) ease, background var(--karobar-dur-fast) ease;
+}
+.karobar-area-chip-btn {
+	--c: var(--area-color, var(--karobar-accent));
+	background: color-mix(in srgb, var(--c) 13%, transparent);
+	color: var(--c);
+	border: 1px solid color-mix(in srgb, var(--c) 34%, transparent);
+}
+.karobar-area-chip-btn:hover {
+	background: color-mix(in srgb, var(--c) 22%, transparent);
+	transform: translateY(-1px);
+}
+.karobar-project-chip-btn {
+	--c: var(--proj-color, var(--karobar-blue));
+	background: color-mix(in srgb, var(--c) 10%, var(--karobar-surface-raised));
+	color: var(--c);
+	border: 1px solid color-mix(in srgb, var(--c) 26%, transparent);
+}
+.karobar-project-chip-btn:hover {
+	background: color-mix(in srgb, var(--c) 19%, var(--karobar-surface-raised));
+	transform: translateY(-1px);
+}
+.karobar-area-chip-icon { display: inline-flex; align-items: center; }
+.karobar-area-chip-icon svg { width: 11.5px; height: 11.5px; }
+
+/* ----------------------------------------------------------------------------
+   5. TASKS, PREMIUM ANIMATED SVG CHECKBOX & COMPLETED STATE (NO LINE-THROUGH!)
+   ---------------------------------------------------------------------------- */
+.karobar-section-title {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--karobar-text-muted);
+	margin: 18px 0 8px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-section-title.is-muted { opacity: 0.55; }
+.karobar-section-title-flex {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.karobar-task-list { display: flex; flex-direction: column; gap: 5px; }
+
+.karobar-task-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 13px;
+	border-radius: var(--karobar-radius-lg);
+	border: 1px solid transparent;
+	background: transparent;
+	overflow: hidden;
+	transition: background-color var(--karobar-dur-base) ease,
+		border-color var(--karobar-dur-base) ease,
+		transform var(--karobar-dur-fast) ease,
+		box-shadow var(--karobar-dur-base) ease;
+}
+.karobar-task-row:hover {
+	background-color: var(--karobar-surface-raised);
+	border-color: var(--karobar-border);
+}
+.karobar-task-row.is-dragging { opacity: 0.45; }
+
+/* Completed state: NO line-through! Elegant soft emerald glass card + subtle glow */
+.karobar-task-row.is-completed {
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--karobar-green) 9%, var(--karobar-surface)) 0%,
+		color-mix(in srgb, var(--karobar-green) 3%, var(--karobar-surface)) 100%
+	);
+	border-color: color-mix(in srgb, var(--karobar-green) 22%, transparent);
+}
+.karobar-task-row.is-completed::before {
+	content: "";
+	position: absolute;
+	inset-block: 7px;
+	inset-inline-start: 0;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--karobar-green);
+	opacity: 0.8;
+}
+.karobar-root[dir="rtl"] .karobar-task-row.is-completed::before {
+	border-radius: 3px 0 0 3px;
+}
+.karobar-task-row.is-completed .karobar-task-title {
+	text-decoration: none;
+	color: var(--karobar-text-muted);
+	transition: color var(--karobar-dur-base) ease;
+}
+.karobar-task-row.is-just-completed {
+	animation: karobarCompleteSweep 680ms var(--karobar-ease);
+}
+
+.karobar-task-title-line {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.karobar-done-badge {
+	display: inline-flex;
+	align-items: center;
+	font-size: 10.5px;
+	font-weight: 700;
+	padding: 1px 8px;
+	border-radius: var(--karobar-radius-pill);
+	background: color-mix(in srgb, var(--karobar-green) 15%, transparent);
+	color: var(--karobar-green);
+	border: 1px solid color-mix(in srgb, var(--karobar-green) 30%, transparent);
+	letter-spacing: 0.01em;
+}
+
+/* Custom Animated Circular SVG Checkbox */
+.karobar-checkbox {
+	position: relative;
+	width: 21px;
+	height: 21px;
+	min-width: 21px;
+	border-radius: 50%;
+	border: 1.8px solid color-mix(in srgb, var(--karobar-text-muted) 68%, transparent);
+	background: var(--karobar-surface);
+	color: #ffffff;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+	transition: border-color var(--karobar-dur-base) ease,
+		background-color var(--karobar-dur-base) ease,
+		transform var(--karobar-dur-fast) var(--karobar-ease-spring),
+		box-shadow var(--karobar-dur-base) ease;
+}
+.karobar-checkbox.is-mini { width: 18px; height: 18px; min-width: 18px; }
+.karobar-checkbox:hover {
+	border-color: var(--karobar-green);
+	background: color-mix(in srgb, var(--karobar-green) 8%, var(--karobar-surface));
+	transform: scale(1.07);
+}
+.karobar-checkbox:active { transform: scale(0.92); }
+
+.karobar-check-svg {
+	width: 13px;
+	height: 13px;
+	display: block;
+	pointer-events: none;
+}
+.karobar-checkbox.is-mini .karobar-check-svg { width: 11px; height: 11px; }
+
+.karobar-check-path {
+	stroke-dasharray: 20;
+	stroke-dashoffset: 20;
+	opacity: 0;
+	transition: stroke-dashoffset 240ms var(--karobar-ease), opacity 120ms ease;
+}
+
+.karobar-checkbox.is-checked {
+	background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+	border-color: #10b981;
+	box-shadow: 0 2px 8px rgba(16, 185, 129, 0.36);
+	animation: karobarCheckPop 320ms var(--karobar-ease-spring);
+}
+.karobar-checkbox.is-checked::after {
+	content: "";
+	position: absolute;
+	inset: -4px;
+	border-radius: 50%;
+	border: 2px solid rgba(16, 185, 129, 0.45);
+	opacity: 0;
+	pointer-events: none;
+	animation: karobarCheckHalo 420ms var(--karobar-ease-out);
+}
+.karobar-checkbox.is-checked .karobar-check-path {
+	stroke-dashoffset: 0;
+	opacity: 1;
+}
+
+/* Priority ring hint on unchecked checkboxes */
+.karobar-task-row.priority-high .karobar-checkbox:not(.is-checked) { border-color: color-mix(in srgb, var(--karobar-red) 75%, transparent); }
+.karobar-task-row.priority-medium .karobar-checkbox:not(.is-checked) { border-color: color-mix(in srgb, var(--karobar-yellow) 80%, transparent); }
+.karobar-task-row.priority-low .karobar-checkbox:not(.is-checked) { border-color: color-mix(in srgb, var(--karobar-blue) 75%, transparent); }
+
+.karobar-task-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.karobar-task-title { font-size: 14.5px; line-height: 1.45; font-weight: 500; overflow-wrap: anywhere; }
+.karobar-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
+.karobar-meta-chip {
+	font-size: 11.5px;
+	padding: 2px 8px;
+	border-radius: var(--karobar-radius-sm);
+	background-color: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+	color: var(--karobar-text-muted);
+}
+.karobar-meta-chip.is-overdue {
+	color: var(--karobar-red);
+	background: color-mix(in srgb, var(--karobar-red) 10%, transparent);
+	border-color: color-mix(in srgb, var(--karobar-red) 28%, transparent);
+	font-weight: 650;
+}
+
+.karobar-task-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.karobar-prio-badge {
+	font-size: 11px;
+	font-weight: 650;
+	padding: 2px 9px;
+	border-radius: var(--karobar-radius-pill);
+	border: 1px solid transparent;
+	line-height: 1.4;
+}
+.karobar-prio-badge.prio-high { background: color-mix(in srgb, var(--karobar-red) 14%, transparent); color: var(--karobar-red); border-color: color-mix(in srgb, var(--karobar-red) 35%, transparent); }
+.karobar-prio-badge.prio-medium { background: color-mix(in srgb, var(--karobar-yellow) 15%, transparent); color: var(--karobar-yellow); border-color: color-mix(in srgb, var(--karobar-yellow) 35%, transparent); }
+.karobar-prio-badge.prio-low { background: color-mix(in srgb, var(--karobar-blue) 14%, transparent); color: var(--karobar-blue); border-color: color-mix(in srgb, var(--karobar-blue) 35%, transparent); }
+
+.karobar-row-action-btn {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: var(--karobar-radius-sm);
+	background: transparent;
+	color: var(--karobar-text-muted);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0;
+	transition: opacity var(--karobar-dur-fast) ease, background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease;
+}
+.karobar-task-row:hover .karobar-row-action-btn,
+.karobar-task-row:focus-within .karobar-row-action-btn { opacity: 1; }
+.karobar-row-action-btn:hover { background-color: var(--karobar-hover); color: var(--karobar-text); }
+.karobar-quick-del:hover { color: var(--karobar-red); background-color: color-mix(in srgb, var(--karobar-red) 12%, transparent); }
+
+@media (hover: none) {
+	.karobar-row-action-btn { opacity: 1; }
+}
+
+/* ----------------------------------------------------------------------------
+   6. PROJECTS, STATUS PILLS & AREAS
+   ---------------------------------------------------------------------------- */
+.karobar-tag-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.karobar-tag-chip.is-selected { box-shadow: 0 0 0 2px var(--karobar-accent); outline: none; font-weight: 700; }
+
+.karobar-project-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.karobar-project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.karobar-icon-action-btn {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border-radius: var(--karobar-radius-md);
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease;
+}
+.karobar-icon-action-btn svg { width: 15px; height: 15px; }
+.karobar-icon-action-btn:hover { background: var(--karobar-hover); color: var(--karobar-text); border-color: var(--karobar-border-hover); }
+.karobar-icon-action-btn.mod-warning:hover {
+	color: var(--karobar-red);
+	border-color: color-mix(in srgb, var(--karobar-red) 35%, transparent);
+	background: color-mix(in srgb, var(--karobar-red) 10%, transparent);
+}
+
+.karobar-status-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 32px;
+	padding: 0 10px;
+	border-radius: var(--karobar-radius-md);
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text);
+	font-size: 12px;
+	font-weight: 550;
+	transition: background var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease;
+}
+.karobar-status-trigger:hover {
+	background: var(--karobar-hover);
+	border-color: var(--karobar-border-hover);
+}
+.karobar-status-chev {
+	display: inline-flex;
+	align-items: center;
+	color: var(--karobar-text-muted);
+}
+.karobar-status-chev svg { width: 13px; height: 13px; }
+
+.karobar-status-menu-item {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 10px;
+	border: none;
+	border-radius: var(--karobar-radius-sm);
+	background: transparent;
+	color: var(--karobar-text);
+	font-size: 12.5px;
+	font-weight: 500;
+	text-align: start;
+	transition: background var(--karobar-dur-fast) ease;
+}
+.karobar-status-menu-item:hover { background: var(--karobar-hover); }
+.karobar-status-menu-item.is-active { background: var(--karobar-active); font-weight: 650; }
+.karobar-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Segmented control for project status filter */
+.karobar-status-filter-pills {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	border-radius: var(--karobar-radius-md);
+	background: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+}
+.karobar-mini-filter-pill {
+	font-size: 11px;
+	font-weight: 550;
+	padding: 3px 9px;
+	border-radius: 7px;
+	border: none;
+	background: transparent;
+	color: var(--karobar-text-muted);
+	transition: background var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease, box-shadow var(--karobar-dur-fast) ease;
+}
+.karobar-mini-filter-pill:hover { color: var(--karobar-text); }
+.karobar-mini-filter-pill.is-active {
+	background: var(--karobar-surface);
+	color: var(--karobar-text);
+	font-weight: 650;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.karobar-status-mini-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--karobar-text-muted);
+}
+
+.karobar-project-desc { color: var(--karobar-text-muted); font-size: 13.5px; margin-bottom: 14px; line-height: 1.6; }
+.karobar-project-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.karobar-project-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 13px;
+	border-radius: var(--karobar-radius-lg);
+	border: 1px solid var(--karobar-border);
+	background-color: var(--karobar-surface-raised);
+	transition: background var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-project-row:hover {
+	background-color: var(--karobar-hover);
+	border-color: var(--karobar-border-hover);
+	transform: translateY(-1px);
+}
+.karobar-project-row-left,
+.karobar-project-row-right { display: flex; align-items: center; gap: 8px; }
+.karobar-project-row-title { font-weight: 600; font-size: 13.5px; }
+
+.karobar-inline-add input {
+	width: 100%;
+	padding: 11px 14px;
+	margin-bottom: 14px;
+	border-radius: var(--karobar-radius-lg);
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	font-size: 13.5px;
+	transition: border-color var(--karobar-dur-base) ease, box-shadow var(--karobar-dur-base) ease, background var(--karobar-dur-base) ease;
+}
+.karobar-inline-add input:focus {
+	border-color: var(--karobar-accent);
+	background: var(--karobar-surface);
+	box-shadow: var(--karobar-focus-ring);
+	outline: none;
+}
+.karobar-filter-bar { display: flex; gap: 10px; margin-bottom: 16px; }
+
+/* ----------------------------------------------------------------------------
+   7. THINGS 3-INSPIRED VERTICAL MINIMAL MODALS (Rounded, Portrait, Clean Top)
+   ---------------------------------------------------------------------------- */
+.modal-container.karobar-modal-container .modal.karobar-modal-dialog {
+	display: flex !important;
+	flex-direction: column !important;
+	width: min(400px, calc(100vw - 32px)) !important;
+	max-width: calc(100vw - 32px) !important;
+	max-height: min(88vh, 760px) !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: 22px !important;
+	background: var(--karobar-surface) !important;
+	box-shadow: var(--karobar-shadow-modal) !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+}
+.modal-container.karobar-modal-container.karobar-task-modal-container .modal.karobar-modal-dialog {
+	width: min(420px, calc(100vw - 32px)) !important;
+}
+.modal-container.karobar-modal-container.karobar-project-modal-container .modal.karobar-modal-dialog {
+	width: min(410px, calc(100vw - 32px)) !important;
+}
+.modal-container.karobar-modal-container.karobar-area-modal-container .modal.karobar-modal-dialog {
+	width: min(370px, calc(100vw - 32px)) !important;
+}
+
+/* Hide Obsidian's empty .modal-header strip so top spacing is 100% consistent */
+.modal-container.karobar-modal-container .modal.karobar-modal-dialog > .modal-header {
+	display: none !important;
+}
+
+/* Clean close button in its own top-end corner (top-left in RTL, top-right in LTR) */
+.modal-container.karobar-modal-container .modal.karobar-modal-dialog > .modal-close-button {
+	position: absolute !important;
+	top: 12px !important;
+	left: auto !important;
+	right: auto !important;
+	inset-inline-end: 12px !important;
+	width: 30px !important;
+	height: 30px !important;
+	border-radius: 50% !important;
+	color: var(--karobar-text-muted) !important;
+	background: transparent !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	z-index: 6 !important;
+	transition: background var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease;
+}
+.modal-container.karobar-modal-container .modal.karobar-modal-dialog > .modal-close-button:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+
+/* Modal content body: dedicated top breathing room so nothing ever touches the close button */
+.modal-container.karobar-modal-container .modal.karobar-modal-dialog .modal-content.karobar-modal {
+	display: flex !important;
+	flex-direction: column !important;
+	flex: 1 1 auto !important;
+	min-height: 0 !important;
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 44px 22px 0 !important;
+	overflow-y: auto !important;
+	overscroll-behavior: contain;
+	border-radius: inherit !important;
+	background: var(--karobar-surface) !important;
+	color: var(--karobar-text) !important;
+	animation: karobarModalIn var(--karobar-dur-slow) var(--karobar-ease-out);
+}
+
+/* Task Modal Hero Row */
+.karobar-task-modal-hero {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+.karobar-task-modal-hero input.karobar-modal-hero-input { margin-bottom: 0; flex: 1; }
+
+/* Things 3 flat, airy title input */
+.karobar-modal input.karobar-modal-hero-input,
+.karobar-modal input[type="text"].karobar-modal-hero-input {
+	width: 100%;
+	min-height: 40px;
+	height: auto;
+	margin: 0 0 10px;
+	padding: 6px 2px;
+	border: none !important;
+	border-bottom: 1.5px solid var(--karobar-border) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text);
+	font-size: 17.5px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	transition: border-color var(--karobar-dur-base) ease;
+}
+.karobar-modal input.karobar-modal-hero-input::placeholder {
+	color: var(--karobar-text-faint);
+	font-weight: 500;
+}
+.karobar-modal input.karobar-modal-hero-input:hover,
+.karobar-modal input[type="text"].karobar-modal-hero-input:hover {
+	border-bottom-color: var(--karobar-border-hover) !important;
+}
+.karobar-modal input.karobar-modal-hero-input:focus,
+.karobar-modal input[type="text"].karobar-modal-hero-input:focus {
+	border-bottom-color: var(--karobar-accent) !important;
+	outline: none !important;
+}
+
+/* Quiet, rounded notes area */
+.karobar-modal textarea.karobar-modal-notes {
+	width: 100%;
+	min-height: 68px;
+	margin: 0 0 16px;
+	padding: 10px 12px;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--karobar-surface-raised) 70%, transparent);
+	color: var(--karobar-text);
+	font-size: var(--karobar-body-size);
+	line-height: 1.65;
+	resize: vertical;
+	box-shadow: none;
+	transition: border-color var(--karobar-dur-base) ease, background var(--karobar-dur-base) ease;
+}
+.karobar-modal textarea.karobar-modal-notes:hover {
+	border-color: var(--karobar-border);
+}
+.karobar-modal textarea.karobar-modal-notes:focus {
+	border-color: var(--karobar-accent);
+	background: var(--karobar-surface);
+	box-shadow: var(--karobar-focus-ring);
+	outline: none;
+}
+
+/* Minimal Segmented Tabs */
+.karobar-modal-tabs {
+	display: flex;
+	gap: 3px;
+	margin: 0 0 16px;
+	padding: 3px;
+	border: 1px solid var(--karobar-border);
+	border-radius: 12px;
+	background: var(--karobar-surface-raised);
+}
+.karobar-modal-tab-btn {
+	flex: 1;
+	min-height: 32px;
+	padding: 5px 10px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	color: var(--karobar-text-muted);
+	font-size: 12.5px;
+	font-weight: 550;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	transition: color var(--karobar-dur-fast) ease, background var(--karobar-dur-fast) ease, box-shadow var(--karobar-dur-fast) ease;
+}
+.karobar-tab-icon { display: inline-flex; align-items: center; }
+.karobar-tab-icon svg { width: 13.5px; height: 13.5px; }
+.karobar-tab-pill {
+	font-size: 10.5px;
+	font-weight: 650;
+	padding: 0 6px;
+	border-radius: var(--karobar-radius-pill);
+	background: color-mix(in srgb, var(--karobar-accent) 14%, transparent);
+	color: var(--karobar-accent);
+}
+.karobar-modal-tab-btn:hover { color: var(--karobar-text); }
+.karobar-modal-tab-btn.is-active {
+	background: var(--karobar-surface);
+	color: var(--karobar-text);
+	font-weight: 650;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.karobar-modal-tab-body { min-height: 0; }
+
+/* Portrait-friendly Form Grids & Controls */
+.karobar-form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.karobar-form-grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.karobar-form-grid-3 > .karobar-field:last-child { grid-column: 1 / -1; }
+.karobar-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.karobar-form-grid-2 .karobar-field,
+.karobar-form-grid-3 .karobar-field { margin-bottom: 0; }
+
+.karobar-field label,
+.karobar-weekday-picker-wrap label,
+.karobar-checklist-head label {
+	color: var(--karobar-text-muted);
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+.karobar-input,
+.karobar-select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	min-height: 38px;
+	padding: 0 11px;
+	border: 1px solid var(--karobar-border);
+	border-radius: 11px;
+	background-color: var(--karobar-surface-raised);
+	color: var(--karobar-text);
+	font-size: var(--karobar-body-size);
+	transition: border-color var(--karobar-dur-fast) ease, background var(--karobar-dur-fast) ease, box-shadow var(--karobar-dur-fast) ease;
+}
+.karobar-input:hover,
+.karobar-select:hover { border-color: var(--karobar-border-hover); }
+.karobar-input:focus,
+.karobar-select:focus {
+	border-color: var(--karobar-accent);
+	background-color: var(--karobar-surface);
+	box-shadow: var(--karobar-focus-ring);
+	outline: none;
+}
+
+/* Compact Single-Dot Color Trigger + Clean Popover Grid */
+.karobar-color-dot-btn {
+	width: 38px;
+	height: 38px;
+	min-width: 38px;
+	padding: 0;
+	border-radius: 11px;
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	transition: border-color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-color-dot-btn:hover { border-color: var(--karobar-border-hover); transform: scale(1.04); }
+.karobar-color-dot-inner {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.karobar-color-popover-grid {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 8px;
+	padding: 4px;
+	justify-items: center;
+}
+.karobar-color-swatch {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	background-color: var(--swatch-color);
+	transition: transform var(--karobar-dur-fast) var(--karobar-ease-spring), box-shadow var(--karobar-dur-fast) ease;
+}
+.karobar-color-swatch:hover { transform: scale(1.15); }
+.karobar-color-swatch.is-selected {
+	transform: scale(1.12);
+	box-shadow: 0 0 0 2px var(--karobar-surface), 0 0 0 4px var(--swatch-color);
+}
+.karobar-color-custom-btn {
+	position: relative;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	border: 1px dashed var(--karobar-border-hover);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+.karobar-color-custom-btn:hover { color: var(--karobar-text); border-color: var(--karobar-accent); }
+.karobar-color-custom-icon svg { width: 13px; height: 13px; }
+.karobar-color-custom-btn input[type="color"] {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
+}
+
+/* Priority Segment */
+.karobar-prio-segment { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.karobar-prio-seg-btn {
+	height: 36px;
+	border-radius: 11px;
+	border: 1px solid var(--karobar-border);
+	background-color: var(--karobar-surface-raised);
+	color: var(--karobar-text-muted);
+	font-size: 12px;
+	font-weight: 550;
+	transition: transform var(--karobar-dur-fast) ease, background var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease;
+}
+.karobar-prio-seg-btn:active { transform: scale(0.97); }
+.karobar-prio-seg-btn.is-active.prio-none { background-color: var(--karobar-active); color: var(--karobar-text); border-color: var(--karobar-text-muted); font-weight: 650; }
+.karobar-prio-seg-btn.is-active.prio-low { background-color: color-mix(in srgb, var(--karobar-blue) 14%, transparent); color: var(--karobar-blue); border-color: color-mix(in srgb, var(--karobar-blue) 42%, transparent); font-weight: 650; }
+.karobar-prio-seg-btn.is-active.prio-medium { background-color: color-mix(in srgb, var(--karobar-yellow) 14%, transparent); color: var(--karobar-yellow); border-color: color-mix(in srgb, var(--karobar-yellow) 42%, transparent); font-weight: 650; }
+.karobar-prio-seg-btn.is-active.prio-high { background-color: color-mix(in srgb, var(--karobar-red) 14%, transparent); color: var(--karobar-red); border-color: color-mix(in srgb, var(--karobar-red) 42%, transparent); font-weight: 650; }
+
+/* Weekday Selector */
+.karobar-weekday-picker-wrap { margin: 4px 0 12px; }
+.karobar-weekday-pills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+.karobar-weekday-pill {
+	height: 34px;
+	padding: 0;
+	border-radius: 10px;
+	border: 1px solid var(--karobar-border);
+	background-color: var(--karobar-surface-raised);
+	color: var(--karobar-text-muted);
+	font-size: 12px;
+	font-weight: 600;
+	transition: transform var(--karobar-dur-fast) ease, background var(--karobar-dur-fast) ease;
+}
+.karobar-weekday-pill:active { transform: scale(0.96); }
+.karobar-weekday-pill.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent, #ffffff);
+	border-color: var(--interactive-accent);
+}
+
+/* Checklist inside Modal */
+.karobar-checklist-box {
+	margin-bottom: 14px;
+	padding: 12px;
+	border: 1px solid var(--karobar-border);
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--karobar-surface-raised) 50%, var(--karobar-surface));
+}
+.karobar-checklist-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+.karobar-checklist-counter {
+	font-size: 11px;
+	font-weight: 650;
+	padding: 1px 7px;
+	border-radius: var(--karobar-radius-pill);
+	background: var(--karobar-surface);
+	border: 1px solid var(--karobar-border);
+	color: var(--karobar-text-muted);
+}
+.karobar-checklist-items { max-height: 145px; overflow-y: auto; margin: 6px 0 8px; }
+.karobar-checklist-row,
+.karobar-checklist-add { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.karobar-checklist-row.is-done .karobar-input { opacity: 0.65; }
+.karobar-checklist-row input[type="text"],
+.karobar-checklist-add input { flex: 1; background: var(--karobar-surface); }
+.karobar-icon-btn,
+.karobar-checklist-add-btn {
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 1px solid var(--karobar-border);
+	border-radius: 10px;
+	background: var(--karobar-surface);
+	color: var(--karobar-text-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.karobar-icon-btn:hover,
+.karobar-checklist-add-btn:hover { background: var(--karobar-hover); color: var(--karobar-text); }
+
+/* Area & Project Modal Hero Row */
+.karobar-area-hero-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+.karobar-area-hero-row input.karobar-modal-hero-input { margin-bottom: 0; flex: 1; }
+
+.karobar-icon-circle-btn {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	padding: 0;
+	border-radius: 12px;
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	transition: border-color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-icon-circle-btn svg { width: 19px; height: 19px; }
+.karobar-icon-circle-btn:hover { transform: scale(1.04); }
+.karobar-icon-circle-btn:active { transform: scale(0.96); }
+
+/* Sticky Footer inside .karobar-modal */
+.karobar-modal-footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin: 18px -22px 0;
+	padding: 13px 22px 18px;
+	border-top: 1px solid var(--karobar-border);
+	background: color-mix(in srgb, var(--karobar-surface) 95%, transparent);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+.karobar-modal-footer.is-split { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.karobar-footer-group { display: flex; align-items: center; gap: 6px; }
+
+.karobar-modal-footer button {
+	min-height: 36px;
+	padding: 6px 14px;
+	border: 1px solid var(--karobar-border);
+	border-radius: 10px;
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text);
+	font-size: 12.5px;
+	font-weight: 550;
+	transition: background var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-modal-footer button:hover { border-color: var(--karobar-border-hover); background: var(--karobar-hover); }
+.karobar-modal-footer button:active { transform: scale(0.97); }
+.karobar-modal-footer button.mod-cta {
+	border-color: var(--interactive-accent);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent, #ffffff);
+	font-weight: 600;
+}
+.karobar-modal-footer button.mod-cta:hover { background: var(--interactive-accent-hover, var(--interactive-accent)); }
+.karobar-modal-footer button.mod-warning {
+	border-color: color-mix(in srgb, var(--karobar-red) 28%, transparent);
+	background: color-mix(in srgb, var(--karobar-red) 7%, var(--karobar-surface));
+	color: var(--karobar-red);
+}
+.karobar-modal-footer button.mod-warning:hover {
+	background: color-mix(in srgb, var(--karobar-red) 14%, var(--karobar-surface));
+}
+
+/* Focus Rings */
+.karobar-nav-item:focus-visible,
+.karobar-task-row:focus-visible,
+.karobar-project-row:focus-visible,
+.karobar-checkbox:focus-visible,
+.karobar-modal-tab-btn:focus-visible,
+.karobar-prio-seg-btn:focus-visible,
+.karobar-weekday-pill:focus-visible,
+.karobar-modal-footer button:focus-visible,
+.karobar-icon-circle-btn:focus-visible,
+.karobar-color-dot-btn:focus-visible,
+.karobar-row-action-btn:focus-visible,
+.karobar-area-pill-btn:focus-visible,
+.karobar-area-chip-btn:focus-visible {
+	outline: 2px solid var(--karobar-accent);
+	outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+   8. PORTAL POPUPS (Date Picker, Icon Picker & Status Menu)
+   ---------------------------------------------------------------------------- */
+.karobar-portal-popup {
+	position: fixed;
+	z-index: 99999;
+	padding: 10px;
+	border-radius: 14px;
+	background-color: var(--karobar-surface);
+	border: 1px solid var(--karobar-border);
+	box-shadow: var(--karobar-shadow-popover);
+	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(18px);
+	animation: karobarModalIn 140ms var(--karobar-ease-out);
+}
+
+.karobar-dp-field { display: flex; align-items: center; gap: 4px; }
+.karobar-dp-input { flex: 1; min-width: 0; }
+.karobar-dp-input.is-invalid { border-color: var(--karobar-red); }
+.karobar-dp-trigger {
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border: 1px solid var(--karobar-border);
+	border-radius: var(--karobar-radius-md);
+	background: var(--karobar-surface);
+	transition: background var(--karobar-dur-base) ease, border-color var(--karobar-dur-base) ease;
+}
+.karobar-dp-trigger:hover { background: var(--karobar-hover); border-color: var(--karobar-border-hover); }
+
+.karobar-dp-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.karobar-dp-title-btn { font-weight: 700; font-size: 13.5px; background: transparent; border: none; padding: 4px 10px; border-radius: var(--karobar-radius-sm); }
+.karobar-dp-title-btn:hover { background-color: var(--karobar-hover); }
+.karobar-dp-nav { width: 28px; height: 28px; padding: 0; border-radius: var(--karobar-radius-sm); border: none; background: transparent; }
+.karobar-dp-nav:hover { background-color: var(--karobar-hover); }
+
+.karobar-dp-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; color: var(--karobar-text-muted); margin-bottom: 4px; }
+.karobar-dp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.karobar-dp-day { height: 30px; padding: 0; font-size: 12.5px; border-radius: 7px; border: none; background: transparent; }
+.karobar-dp-day:hover { background-color: var(--karobar-hover); }
+.karobar-dp-day.is-today { border: 1px solid var(--karobar-accent); font-weight: 700; }
+.karobar-dp-day.is-holiday { color: var(--karobar-red); }
+.karobar-dp-day.is-selected { background-color: var(--karobar-accent); color: var(--karobar-on-accent); font-weight: 700; }
+.karobar-dp-month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+.karobar-dp-month-cell { padding: 8px 4px; font-size: 12.5px; border-radius: var(--karobar-radius-md); border: none; background: transparent; }
+.karobar-dp-month-cell:hover { background: var(--karobar-hover); }
+.karobar-dp-month-cell.is-active { background-color: var(--karobar-accent); color: var(--karobar-on-accent); font-weight: 600; }
+.karobar-dp-footer { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--karobar-border); }
+.karobar-dp-footer button { font-size: 12px; padding: 3px 10px; border-radius: var(--karobar-radius-sm); }
+
+/* Icon Picker Search */
+.karobar-icon-search-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	margin-bottom: 8px;
+}
+.karobar-icon-search-glyph {
+	position: absolute;
+	inset-inline-start: 10px;
+	display: inline-flex;
+	color: var(--karobar-text-muted);
+	pointer-events: none;
+}
+.karobar-icon-search-glyph svg { width: 14px; height: 14px; }
+.karobar-icon-search {
+	width: 100%;
+	padding-inline-start: 30px !important;
+	min-height: 34px;
+}
+.karobar-icon-popover-grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 5px;
+	max-height: 204px;
+	overflow-y: auto;
+}
+.karobar-icon-mini-cell {
+	height: 35px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--karobar-radius-md);
+	border: none;
+	background: transparent;
+	color: var(--karobar-text-muted);
+	transition: background var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease;
+}
+.karobar-icon-mini-cell:hover { background-color: var(--karobar-hover); color: var(--karobar-text); transform: scale(1.08); }
+.karobar-icon-mini-cell.is-selected { background-color: var(--karobar-accent); color: var(--karobar-on-accent); }
+.karobar-icon-empty {
+	grid-column: 1 / -1;
+	text-align: center;
+	padding: 18px 8px;
+	font-size: 12px;
+	color: var(--karobar-text-muted);
+}
+
+/* ----------------------------------------------------------------------------
+   9. SETTINGS TAB POLISH
+   ---------------------------------------------------------------------------- */
+.karobar-settings-heading {
+	margin: 22px 0 8px;
+	padding-bottom: 6px;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--karobar-accent);
+	border-bottom: 1px solid var(--karobar-border);
+}
+
+/* ----------------------------------------------------------------------------
+   10. ANALYTICS
+   ---------------------------------------------------------------------------- */
+.karobar-stats-hero { display: grid; grid-template-columns: 220px 1fr; gap: 14px; margin: 14px 0 18px; }
+.karobar-donut-card {
+	display: flex; align-items: center; gap: 14px; padding: 16px;
+	border-radius: var(--karobar-radius-lg);
+	background-color: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+}
+.karobar-donut-svg { width: 76px; height: 76px; transform: rotate(-90deg); flex-shrink: 0; }
+.karobar-donut-bg { fill: none; stroke: var(--karobar-border); stroke-width: 7; }
+.karobar-donut-fg { fill: none; stroke: var(--karobar-accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 500ms var(--karobar-ease); }
+.karobar-donut-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+.karobar-donut-label { font-size: 12px; color: var(--karobar-text-muted); margin-top: 2px; }
+.karobar-donut-sub { font-size: 11px; color: var(--karobar-text-faint); margin-top: 2px; }
+.karobar-metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.karobar-metric-card {
+	display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+	border-radius: var(--karobar-radius-lg);
+	background-color: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+}
+.karobar-metric-icon {
+	width: 34px; height: 34px; border-radius: var(--karobar-radius-md);
+	display: flex; align-items: center; justify-content: center;
+	background-color: var(--karobar-surface); color: var(--karobar-text-muted);
+}
+.karobar-metric-card.is-amber .karobar-metric-icon { color: var(--karobar-yellow); }
+.karobar-metric-card.is-green .karobar-metric-icon { color: var(--karobar-green); }
+.karobar-metric-card.is-red .karobar-metric-icon { color: var(--karobar-red); }
+.karobar-metric-card.is-blue .karobar-metric-icon { color: var(--karobar-blue); }
+.karobar-metric-val { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.karobar-metric-label { font-size: 11.5px; color: var(--karobar-text-muted); }
+
+.karobar-analytics-card {
+	background-color: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+	border-radius: var(--karobar-radius-lg);
+	padding: 16px; margin-bottom: 16px;
+}
+.karobar-analytics-card h3 { margin: 0 0 12px; font-size: 13.5px; font-weight: 700; }
+.karobar-analytics-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.karobar-analytics-head h3 { margin: 0; }
+.karobar-range-tabs { display: flex; gap: 4px; background: var(--karobar-surface); padding: 3px; border-radius: var(--karobar-radius-md); }
+.karobar-range-btn { font-size: 11.5px; padding: 3px 9px; border-radius: var(--karobar-radius-sm); border: none; background: transparent; color: var(--karobar-text-muted); }
+.karobar-range-btn.is-active { background-color: var(--karobar-accent); color: var(--karobar-on-accent); font-weight: 600; }
+.karobar-trend-chart { display: flex; align-items: flex-end; gap: 6px; height: 135px; padding-top: 8px; }
+.karobar-trend-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.karobar-trend-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.karobar-trend-bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background-color: var(--karobar-border); transition: height 340ms var(--karobar-ease); }
+.karobar-trend-bar.has-val { background-color: var(--karobar-accent); }
+.karobar-trend-label { font-size: 10.5px; color: var(--karobar-text-muted); height: 14px; }
+.karobar-stats-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.karobar-segmented-bar { display: flex; height: 10px; border-radius: var(--karobar-radius-pill); overflow: hidden; background-color: var(--karobar-border); margin-bottom: 14px; gap: 2px; }
+.karobar-segment { height: 100%; transition: width 350ms var(--karobar-ease); }
+.karobar-legend-list, .karobar-health-list { display: flex; flex-direction: column; gap: 10px; }
+.karobar-legend-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+.karobar-legend-left { display: flex; align-items: center; gap: 8px; }
+.karobar-legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.karobar-legend-val { color: var(--karobar-text-muted); font-size: 12px; }
+.karobar-stat-row-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+.karobar-stat-row .karobar-progress-track { margin-bottom: 0; height: 6px; }
+.karobar-empty { color: var(--karobar-text-muted); font-size: 13.5px; padding: 16px 4px; }
+
+/* ----------------------------------------------------------------------------
+   11. ANIMATIONS
+   ---------------------------------------------------------------------------- */
+@keyframes karobarFadeSlideIn {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@keyframes karobarCheckPop {
+	0% { transform: scale(0.85); }
+	55% { transform: scale(1.18); }
+	100% { transform: scale(1); }
+}
+@keyframes karobarCheckHalo {
+	0% { transform: scale(0.75); opacity: 0.9; }
+	100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes karobarCompleteSweep {
+	0% { background-color: color-mix(in srgb, var(--karobar-green) 22%, var(--karobar-surface)); transform: scale(0.99); }
+	50% { transform: scale(1.005); }
+	100% { transform: scale(1); }
+}
+@keyframes karobarModalIn {
+	from { opacity: 0; transform: scale(0.97) translateY(5px); }
+	to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.karobar-no-anim,
+.karobar-no-anim *,
+body.karobar-animations-disabled .karobar-modal,
+body.karobar-animations-disabled .karobar-portal-popup,
+body.karobar-animations-disabled .karobar-modal *,
+body.karobar-animations-disabled .karobar-portal-popup * {
+	animation: none !important;
+	transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.karobar-modal,
+	.karobar-portal-popup,
+	.karobar-content,
+	.karobar-checkbox.is-checked,
+	.karobar-checkbox.is-checked::after,
+	.karobar-task-row.is-just-completed {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* ----------------------------------------------------------------------------
+   12. RESPONSIVE NAVIGATION & MOBILE KEYBOARD-AWARE MODALS
+   ---------------------------------------------------------------------------- */
+.karobar-mobile-nav-backdrop,
+.karobar-mobile-nav-toggle { display: none; }
+
+.karobar-modal-text-fields,
+.karobar-modal-options-fields { display: flex; flex-direction: column; min-width: 0; }
+
+@media (max-width: 900px) {
+	.karobar-content { padding: 22px 20px; }
+	.karobar-topbar { padding: 11px 18px; }
+	.karobar-stats-hero { grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr); }
+	.karobar-form-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) {
+	.karobar-sidebar:not(.is-docked) { flex-basis: 220px; width: 220px; min-width: 190px; padding-inline: 8px; }
+	.karobar-sidebar:not(.is-docked) .karobar-nav-item { gap: 8px; padding-inline: 8px; font-size: 12.5px; }
+}
+
+@media (max-width: 720px) {
+	.karobar-layout { width: 100%; height: 100%; min-height: 0; }
+	.karobar-sidebar:not(.is-docked) {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 0;
+		z-index: 50;
+		width: min(86vw, 320px);
+		max-width: calc(100% - 44px);
+		min-width: 0;
+		height: 100%;
+		flex: none;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+		padding: max(14px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+		border: 0;
+		border-inline-end: 1px solid var(--karobar-border);
+		background: var(--karobar-surface-raised);
+		box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22);
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch;
+		transform: translateX(-105%);
+		visibility: hidden;
+		transition: transform 220ms var(--karobar-ease), visibility 220ms;
+	}
+	.karobar-root[dir="rtl"] .karobar-sidebar:not(.is-docked) { transform: translateX(105%); }
+	.karobar-root.is-nav-open .karobar-sidebar:not(.is-docked),
+	.karobar-root[dir="rtl"].is-nav-open .karobar-sidebar:not(.is-docked) { transform: translateX(0); visibility: visible; }
+
+	.karobar-mobile-nav-backdrop {
+		position: absolute;
+		inset: 0;
+		z-index: 40;
+		display: block;
+		background: rgba(15, 23, 42, 0.38);
+		backdrop-filter: blur(2px);
+		-webkit-backdrop-filter: blur(2px);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 180ms ease, visibility 180ms ease;
+	}
+	.karobar-root.is-nav-open .karobar-mobile-nav-backdrop { opacity: 1; visibility: visible; pointer-events: auto; }
+
+	.karobar-mobile-nav-toggle {
+		display: inline-flex;
+		position: relative;
+		z-index: 60;
+		width: 42px;
+		min-width: 42px;
+		height: 42px;
+		padding: 0;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid var(--karobar-border);
+		border-radius: 12px;
+		background: var(--karobar-surface-raised);
+		color: var(--karobar-text);
+		flex: 0 0 auto;
+	}
+	.karobar-mobile-nav-toggle svg { width: 19px; height: 19px; }
+
+	.karobar-topbar { flex: 0 0 auto; gap: 8px; padding: 10px 12px; }
+	.karobar-search { max-width: none; min-height: 42px; font-size: 16px; }
+	.karobar-primary-btn { min-height: 42px; flex: 0 0 auto; padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+	.karobar-content { width: 100%; max-width: none; padding: 18px 14px calc(22px + env(safe-area-inset-bottom)); }
+	.karobar-hero-header h1,
+	.karobar-view-header h1 { font-size: 20px; }
+	.karobar-task-row { gap: 10px; padding: 11px 10px; align-items: flex-start; }
+	.karobar-checkbox { width: 23px; height: 23px; min-width: 23px; margin-top: 1px; }
+	.karobar-row-action-btn { width: 34px; height: 34px; opacity: 1; }
+	.karobar-filter-bar { flex-wrap: wrap; }
+	.karobar-filter-bar select { flex: 1 1 140px; min-width: 0; }
+	.karobar-stats-hero,
+	.karobar-stats-two-col,
+	.karobar-form-grid-2,
+	.karobar-form-grid-3 { grid-template-columns: 1fr; }
+	.karobar-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.karobar-analytics-head { align-items: flex-start; flex-direction: column; gap: 10px; }
+	.karobar-range-tabs { width: 100%; }
+	.karobar-range-btn { flex: 1; min-height: 36px; }
+}
+
+@media (max-width: 560px) {
+	.modal-container.karobar-modal-container,
+	.modal-container.karobar-modal-container.karobar-task-modal-container,
+	.modal-container.karobar-modal-container.karobar-area-modal-container,
+	.modal-container.karobar-modal-container.karobar-project-modal-container {
+		position: fixed;
+		top: var(--karobar-visual-top, 0px);
+		right: 0;
+		bottom: auto;
+		left: 0;
+		width: 100vw;
+		max-width: 100vw;
+		height: var(--karobar-visual-height, 100dvh);
+		max-height: var(--karobar-visual-height, 100dvh);
+		margin: 0;
+		padding: 0;
+		transform: none;
+		overflow: hidden;
+	}
+	.modal-container.karobar-modal-container .modal.karobar-modal-dialog {
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		border: 0;
+		border-radius: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.modal-container.karobar-modal-container .modal-content {
+		flex: 1 1 auto;
+		height: 100%;
+		max-height: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+	.modal-container.karobar-modal-container .modal.karobar-modal-dialog .modal-content.karobar-modal {
+		flex: 1 1 auto;
+		height: 100%;
+		max-height: 100%;
+		padding: max(46px, calc(env(safe-area-inset-top) + 36px)) 16px max(14px, env(safe-area-inset-bottom)) !important;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
+		-webkit-overflow-scrolling: touch;
+	}
+	.karobar-modal-hero-input { min-height: 48px; font-size: 17px; }
+	.karobar-modal-notes { min-height: 82px; font-size: 16px; }
+	.karobar-input,
+	.karobar-select { min-height: 42px; font-size: 16px; }
+	.karobar-modal-tab-btn { min-height: 40px; font-size: 13px; }
+	.karobar-prio-seg-btn { min-height: 42px; height: auto; }
+	.karobar-weekday-pill { min-height: 40px; height: auto; }
+	.karobar-modal-footer {
+		margin: 14px -16px calc(-14px - env(safe-area-inset-bottom));
+		padding: 11px 16px calc(13px + env(safe-area-inset-bottom));
+	}
+	.karobar-modal-footer button { min-height: 42px; flex: 1 1 auto; }
+	.karobar-modal-footer.is-split { flex-direction: column-reverse; align-items: stretch; }
+	.karobar-modal-footer.is-split .karobar-footer-group { width: 100%; }
+	.karobar-modal-footer.is-split .karobar-footer-group button { flex: 1 1 0; }
+	.modal-container.karobar-keyboard-open.karobar-task-modal-container .karobar-modal-footer .karobar-footer-group:first-child { display: none; }
+	.modal-container.karobar-keyboard-open .karobar-modal-footer.is-split { flex-direction: row; }
+	.karobar-dp-day { min-height: 36px; height: 36px; }
+	.karobar-dp-trigger { width: 42px; height: 42px; }
+	.karobar-modal input:focus,
+	.karobar-modal textarea:focus { scroll-margin-block: 20px 28px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+	.karobar-root button,
+	.karobar-modal button,
+	.karobar-portal-popup button { touch-action: manipulation; }
+	.karobar-root input,
+	.karobar-root select,
+	.karobar-modal input,
+	.karobar-modal select,
+	.karobar-modal textarea { font-size: max(16px, 1em); }
+}
+
+
+/* ============================================================================
+   13. v1.5.4 REFINEMENTS — Override Obsidian Default Button Styles,
+       True Color Swatches, Soft-Tinted Chips, Sleek Task Row & Status Menu
+   ============================================================================ */
+
+/* 1. Color Picker Swatches & Trigger Dot — true colors + soft tint by default */
+.karobar-portal-popup button.karobar-color-swatch {
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 24px !important;
+	min-height: 24px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: 50% !important;
+	border: 2px solid transparent !important;
+	background-color: var(--swatch-color) !important;
+	background-image: none !important;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10) !important;
+	transition: transform var(--karobar-dur-fast) var(--karobar-ease-spring), box-shadow var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-color-swatch:hover {
+	transform: scale(1.16) !important;
+	background-color: var(--swatch-color) !important;
+}
+.karobar-portal-popup button.karobar-color-swatch.is-selected {
+	transform: scale(1.12) !important;
+	box-shadow: 0 0 0 2px var(--karobar-surface), 0 0 0 4px var(--swatch-color) !important;
+}
+
+.karobar-modal button.karobar-color-dot-btn {
+	--btn-color: var(--karobar-accent);
+	width: 38px !important;
+	height: 38px !important;
+	min-width: 38px !important;
+	padding: 0 !important;
+	border-radius: 11px !important;
+	border: 1px solid color-mix(in srgb, var(--btn-color) 32%, var(--karobar-border)) !important;
+	background-color: color-mix(in srgb, var(--btn-color) 12%, var(--karobar-surface)) !important;
+	box-shadow: none !important;
+}
+.karobar-modal button.karobar-color-dot-btn:hover {
+	background-color: color-mix(in srgb, var(--btn-color) 20%, var(--karobar-surface)) !important;
+	border-color: color-mix(in srgb, var(--btn-color) 52%, var(--karobar-border)) !important;
+}
+
+.karobar-modal button.karobar-icon-circle-btn {
+	box-shadow: none !important;
+}
+
+/* 2. Soft-Tinted Area & Project Buttons (visible tint by default, not just on hover) */
+.karobar-root button.karobar-area-chip-btn,
+.karobar-root button.karobar-project-chip-btn {
+	height: auto !important;
+	min-height: 0 !important;
+	padding: 2px 9px !important;
+	margin: 0 !important;
+	box-shadow: none !important;
+	border-radius: var(--karobar-radius-pill) !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	line-height: 1.5 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 5px !important;
+}
+.karobar-root button.karobar-area-chip-btn {
+	--c: var(--area-color, var(--karobar-accent));
+	background-color: color-mix(in srgb, var(--c) 12%, transparent) !important;
+	color: var(--c) !important;
+	border: 1px solid color-mix(in srgb, var(--c) 28%, transparent) !important;
+}
+.karobar-root button.karobar-area-chip-btn:hover {
+	background-color: color-mix(in srgb, var(--c) 22%, transparent) !important;
+}
+
+/* Sleek, low-profile Project Chip inside Task Rows */
+.karobar-root button.karobar-project-chip-btn {
+	--c: var(--proj-color, var(--karobar-blue));
+	background-color: color-mix(in srgb, var(--c) 11%, transparent) !important;
+	color: color-mix(in srgb, var(--c) 88%, var(--karobar-text)) !important;
+	border: 1px solid color-mix(in srgb, var(--c) 24%, transparent) !important;
+	border-radius: 7px !important;
+	padding: 1.5px 8px !important;
+}
+.karobar-root button.karobar-project-chip-btn:hover {
+	background-color: color-mix(in srgb, var(--c) 20%, transparent) !important;
+	border-color: color-mix(in srgb, var(--c) 42%, transparent) !important;
+}
+
+.karobar-root button.karobar-area-pill-btn {
+	height: auto !important;
+	min-height: 28px !important;
+	box-shadow: none !important;
+	background-color: color-mix(in srgb, var(--area-color, var(--karobar-accent)) 11%, transparent) !important;
+	color: var(--area-color, var(--karobar-accent)) !important;
+	border: 1px solid color-mix(in srgb, var(--area-color, var(--karobar-accent)) 28%, transparent) !important;
+}
+.karobar-root button.karobar-area-pill-btn:hover {
+	background-color: color-mix(in srgb, var(--area-color, var(--karobar-accent)) 20%, transparent) !important;
+}
+.karobar-root button.karobar-area-pill-btn.is-active {
+	background-color: var(--area-color, var(--karobar-accent)) !important;
+	border-color: var(--area-color, var(--karobar-accent)) !important;
+	color: #ffffff !important;
+}
+.karobar-root button.karobar-area-pill-btn.is-all {
+	background-color: var(--karobar-surface-raised) !important;
+	border-color: var(--karobar-border) !important;
+	color: var(--karobar-text-muted) !important;
+}
+.karobar-root button.karobar-area-pill-btn.is-all.is-active {
+	background-color: var(--interactive-accent) !important;
+	border-color: var(--interactive-accent) !important;
+	color: var(--text-on-accent, #ffffff) !important;
+}
+
+/* 3. Clean, Crisp Circular Checkbox & Balanced Task Row Layout */
+.karobar-root button.karobar-checkbox,
+.karobar-modal button.karobar-checkbox {
+	width: 20px !important;
+	height: 20px !important;
+	min-width: 20px !important;
+	min-height: 20px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: 50% !important;
+	background-color: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	border: 1.8px solid color-mix(in srgb, var(--karobar-text-muted) 65%, transparent) !important;
+}
+.karobar-root button.karobar-checkbox.is-mini,
+.karobar-modal button.karobar-checkbox.is-mini {
+	width: 17px !important;
+	height: 17px !important;
+	min-width: 17px !important;
+	min-height: 17px !important;
+}
+.karobar-root button.karobar-checkbox:hover,
+.karobar-modal button.karobar-checkbox:hover {
+	border-color: var(--karobar-green) !important;
+	background-color: color-mix(in srgb, var(--karobar-green) 10%, transparent) !important;
+}
+.karobar-root button.karobar-checkbox.is-checked,
+.karobar-modal button.karobar-checkbox.is-checked {
+	background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+	border-color: #10b981 !important;
+	box-shadow: 0 2px 7px rgba(16, 185, 129, 0.32) !important;
+}
+.karobar-task-row.priority-high button.karobar-checkbox:not(.is-checked) { border-color: var(--karobar-red) !important; }
+.karobar-task-row.priority-medium button.karobar-checkbox:not(.is-checked) { border-color: var(--karobar-yellow) !important; }
+.karobar-task-row.priority-low button.karobar-checkbox:not(.is-checked) { border-color: var(--karobar-blue) !important; }
+
+/* Refined Task Row: clean, airy, aligned */
+.karobar-task-row {
+	padding: 10px 14px;
+	gap: 12px;
+	border-radius: 12px;
+}
+.karobar-task-body {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+.karobar-task-meta {
+	margin-top: 0;
+	gap: 6px;
+}
+.karobar-root button.karobar-prio-badge {
+	height: auto !important;
+	min-height: 0 !important;
+	padding: 2px 9px !important;
+	box-shadow: none !important;
+	font-size: 11px !important;
+	border-radius: var(--karobar-radius-pill) !important;
+}
+.karobar-root button.karobar-row-action-btn {
+	width: 28px !important;
+	height: 28px !important;
+	min-width: 28px !important;
+	padding: 0 !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	border: none !important;
+}
+.karobar-root button.karobar-row-action-btn:hover {
+	background-color: var(--karobar-hover) !important;
+}
+.karobar-root button.karobar-quick-del:hover {
+	color: var(--karobar-red) !important;
+	background-color: color-mix(in srgb, var(--karobar-red) 12%, transparent) !important;
+}
+
+/* 4. Sleek, Modern Project Status Trigger & Dropdown Menu */
+.karobar-root button.karobar-status-trigger {
+	--status-color: var(--karobar-blue);
+	height: 30px !important;
+	min-height: 30px !important;
+	padding: 0 11px !important;
+	border-radius: var(--karobar-radius-pill) !important;
+	border: 1px solid color-mix(in srgb, var(--status-color) 32%, transparent) !important;
+	background-color: color-mix(in srgb, var(--status-color) 11%, transparent) !important;
+	color: color-mix(in srgb, var(--status-color) 85%, var(--karobar-text)) !important;
+	box-shadow: none !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+}
+.karobar-root button.karobar-status-trigger:hover {
+	background-color: color-mix(in srgb, var(--status-color) 19%, transparent) !important;
+}
+
+.karobar-portal-popup button.karobar-status-menu-item {
+	--status-color: var(--karobar-accent);
+	width: 100% !important;
+	height: auto !important;
+	min-height: 34px !important;
+	padding: 6px 10px !important;
+	margin: 2px 0 !important;
+	border: none !important;
+	border-radius: 9px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 9px !important;
+	font-size: 12.5px !important;
+	font-weight: 500 !important;
+	transition: background-color var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-status-menu-item:hover {
+	background-color: color-mix(in srgb, var(--status-color) 12%, transparent) !important;
+}
+.karobar-portal-popup button.karobar-status-menu-item.is-active {
+	background-color: color-mix(in srgb, var(--status-color) 15%, transparent) !important;
+	color: color-mix(in srgb, var(--status-color) 85%, var(--karobar-text)) !important;
+	font-weight: 650 !important;
+}
+.karobar-status-menu-label {
+	flex: 1;
+	text-align: start;
+}
+.karobar-status-menu-check {
+	display: inline-flex;
+	align-items: center;
+	color: var(--status-color);
+}
+.karobar-status-menu-check svg {
+	width: 14px;
+	height: 14px;
+}
+
+
+/* ============================================================================
+   14. v1.5.5 CATEGORIZED ICON PICKER
+   ============================================================================ */
+.karobar-portal-popup.karobar-icon-portal {
+	padding: 10px !important;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.karobar-icon-cat-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+
+.karobar-portal-popup button.karobar-icon-cat-pill {
+	height: auto !important;
+	min-height: 25px !important;
+	padding: 3px 9px !important;
+	margin: 0 !important;
+	border-radius: var(--karobar-radius-pill) !important;
+	border: 1px solid var(--karobar-border) !important;
+	background-color: var(--karobar-surface-raised) !important;
+	color: var(--karobar-text-muted) !important;
+	box-shadow: none !important;
+	font-size: 11px !important;
+	font-weight: 550 !important;
+	line-height: 1.3 !important;
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-icon-cat-pill:hover {
+	background-color: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-portal-popup button.karobar-icon-cat-pill.is-active {
+	background-color: var(--interactive-accent) !important;
+	border-color: var(--interactive-accent) !important;
+	color: var(--text-on-accent, #ffffff) !important;
+	font-weight: 650 !important;
+}
+
+.karobar-icon-scroll-body {
+	max-height: 245px;
+	overflow-y: auto;
+	padding-inline-end: 2px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.karobar-icon-cat-heading {
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--karobar-text-muted);
+	padding: 2px 4px 0;
+}
+
+.karobar-icon-portal .karobar-icon-popover-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	max-height: none;
+	overflow: visible;
+}
+
+.karobar-portal-popup button.karobar-icon-mini-cell {
+	width: 100% !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: 1px solid transparent !important;
+	border-radius: 9px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease, transform var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-icon-mini-cell svg {
+	width: 16px;
+	height: 16px;
+}
+.karobar-portal-popup button.karobar-icon-mini-cell:hover {
+	background-color: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+	transform: scale(1.08);
+}
+.karobar-portal-popup button.karobar-icon-mini-cell.is-selected {
+	background-color: color-mix(in srgb, var(--interactive-accent) 16%, transparent) !important;
+	border-color: color-mix(in srgb, var(--interactive-accent) 45%, transparent) !important;
+	color: var(--interactive-accent) !important;
+}
+
+
+/* ============================================================================
+   15. v1.6.0 THINGS 3 EXPERIENCE — Inline Expanding Cards, This Evening,
+       Smart When Popover, Pie Progress, Quick Find, Multi-Select & Headings
+   ============================================================================ */
+
+/* --- 1. Live Pie-Chart Progress Icon --- */
+.karobar-pie-icon {
+	--pie-color: var(--karobar-blue);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	color: var(--pie-color);
+}
+.karobar-pie-ring {
+	opacity: 0.45;
+}
+.karobar-pie-fill {
+	transition: stroke-dasharray 320ms var(--karobar-ease);
+}
+
+/* --- 2. Smart "When" Popover --- */
+.karobar-portal-popup.karobar-when-portal {
+	padding: 8px !important;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.karobar-when-presets {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-portal-popup button.karobar-when-preset-btn {
+	width: 100% !important;
+	height: auto !important;
+	min-height: 32px !important;
+	padding: 5px 9px !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: 8px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 9px !important;
+	font-size: 12.5px !important;
+	font-weight: 550 !important;
+	transition: background-color var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-when-preset-btn:hover {
+	background-color: var(--karobar-hover) !important;
+}
+.karobar-portal-popup button.karobar-when-preset-btn.is-active {
+	background-color: color-mix(in srgb, var(--interactive-accent) 13%, transparent) !important;
+	font-weight: 650 !important;
+}
+.karobar-when-preset-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+}
+.karobar-when-preset-icon svg { width: 15px; height: 15px; }
+.karobar-when-preset-label { flex: 1; text-align: start; }
+.karobar-when-preset-check {
+	display: inline-flex;
+	color: var(--interactive-accent);
+}
+.karobar-when-preset-check svg { width: 14px; height: 14px; }
+.karobar-dp-title-static {
+	font-weight: 700;
+	font-size: 12.5px;
+	color: var(--karobar-text);
+}
+.karobar-portal-popup button.karobar-when-clear-btn {
+	width: 100% !important;
+	height: 28px !important;
+	border: none !important;
+	border-radius: 7px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	font-size: 12px !important;
+}
+.karobar-portal-popup button.karobar-when-clear-btn:hover {
+	background-color: var(--karobar-hover) !important;
+	color: var(--karobar-red) !important;
+}
+
+/* --- 3. Inline Expanding Task Card (Things 3 Signature Paper Card) --- */
+.karobar-task-card-expanded {
+	margin: 8px 0;
+	padding: 14px 16px 12px;
+	border-radius: 15px;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 28%, var(--karobar-border));
+	background-color: var(--karobar-surface);
+	box-shadow:
+		0 10px 30px rgba(0, 0, 0, 0.08),
+		0 2px 8px rgba(0, 0, 0, 0.04);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	animation: karobarCardExpand 200ms var(--karobar-ease-out);
+}
+@keyframes karobarCardExpand {
+	from { opacity: 0.7; transform: translateY(-3px) scale(0.99); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.karobar-inline-card-top {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+}
+.karobar-task-card-expanded input.karobar-inline-title-input {
+	flex: 1;
+	min-width: 0;
+	height: auto !important;
+	padding: 2px 0 !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text);
+	font-size: 15.5px;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+.karobar-task-card-expanded input.karobar-inline-title-input:focus {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+.karobar-task-card-expanded button.karobar-inline-close-btn {
+	width: 26px !important;
+	height: 26px !important;
+	min-width: 26px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 7px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+.karobar-task-card-expanded button.karobar-inline-close-btn:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+
+.karobar-task-card-expanded textarea.karobar-inline-notes {
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 4px 2px;
+	padding-inline-start: 31px;
+	border: none !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted);
+	font-size: 13px;
+	line-height: 1.6;
+	resize: vertical;
+}
+.karobar-task-card-expanded textarea.karobar-inline-notes:focus {
+	color: var(--karobar-text);
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+/* Inline Checklist */
+.karobar-inline-checklist {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-inline-start: 31px;
+	margin: 2px 0 4px;
+}
+.karobar-inline-sub-row,
+.karobar-inline-sub-add {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.karobar-inline-sub-row.is-done input.karobar-inline-sub-input {
+	opacity: 0.55;
+}
+.karobar-task-card-expanded input.karobar-inline-sub-input {
+	flex: 1;
+	min-width: 0;
+	height: 26px !important;
+	padding: 0 4px !important;
+	border: none !important;
+	border-radius: 5px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	font-size: 12.5px;
+	color: var(--karobar-text);
+}
+.karobar-task-card-expanded input.karobar-inline-sub-input:focus {
+	background: var(--karobar-surface-raised) !important;
+	outline: none !important;
+}
+.karobar-inline-sub-plus {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 17px;
+	height: 17px;
+	color: var(--karobar-text-faint);
+}
+.karobar-inline-sub-plus svg { width: 13px; height: 13px; }
+.karobar-task-card-expanded button.karobar-inline-sub-del {
+	width: 22px !important;
+	height: 22px !important;
+	min-width: 22px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 5px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-faint) !important;
+	opacity: 0;
+}
+.karobar-inline-sub-row:hover button.karobar-inline-sub-del { opacity: 1; }
+.karobar-task-card-expanded button.karobar-inline-sub-del:hover {
+	color: var(--karobar-red) !important;
+	background: color-mix(in srgb, var(--karobar-red) 10%, transparent) !important;
+}
+
+/* Inline Bottom Toolbar */
+.karobar-inline-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 4px;
+	padding-top: 10px;
+	border-top: 1px solid var(--karobar-border);
+}
+.karobar-inline-tb-group {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn {
+	height: 28px !important;
+	min-height: 28px !important;
+	padding: 0 9px !important;
+	margin: 0 !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: 8px !important;
+	background-color: var(--karobar-surface-raised) !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	font-size: 11.5px !important;
+	font-weight: 550 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 5px !important;
+	transition: background-color var(--karobar-dur-fast) ease, border-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn:hover {
+	background-color: var(--karobar-hover) !important;
+	border-color: var(--karobar-border-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn.is-set {
+	color: var(--karobar-text) !important;
+	border-color: color-mix(in srgb, var(--interactive-accent) 32%, var(--karobar-border)) !important;
+	background-color: color-mix(in srgb, var(--interactive-accent) 9%, var(--karobar-surface)) !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn.is-evening {
+	color: #6366f1 !important;
+	border-color: color-mix(in srgb, #6366f1 35%, transparent) !important;
+	background-color: color-mix(in srgb, #6366f1 11%, transparent) !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn.is-overdue {
+	color: var(--karobar-red) !important;
+	border-color: color-mix(in srgb, var(--karobar-red) 35%, transparent) !important;
+	background-color: color-mix(in srgb, var(--karobar-red) 10%, transparent) !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn.is-icon-only {
+	width: 28px !important;
+	padding: 0 !important;
+	justify-content: center !important;
+}
+.karobar-task-card-expanded button.karobar-inline-tb-btn.is-danger:hover {
+	color: var(--karobar-red) !important;
+	border-color: color-mix(in srgb, var(--karobar-red) 35%, transparent) !important;
+	background-color: color-mix(in srgb, var(--karobar-red) 10%, transparent) !important;
+}
+.karobar-tb-ic { display: inline-flex; align-items: center; }
+.karobar-tb-ic svg { width: 13px; height: 13px; }
+.karobar-portal-popup button.karobar-status-menu-item.is-sub-heading {
+	padding-inline-start: 24px !important;
+	font-size: 12px !important;
+	color: var(--karobar-text-muted) !important;
+}
+.karobar-tag-popover-list {
+	max-height: 180px;
+	overflow-y: auto;
+	margin-top: 6px;
+}
+
+/* --- 4. This Evening (امشب 🌙) Section & Headings --- */
+.karobar-evening-title {
+	color: #6366f1;
+}
+.karobar-evening-title-left {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.karobar-evening-icon {
+	display: inline-flex;
+	color: #6366f1;
+}
+.karobar-evening-icon svg { width: 14px; height: 14px; }
+.karobar-evening-drop-hint {
+	font-size: 12px;
+	color: var(--karobar-text-faint);
+	padding: 8px 12px;
+	border-radius: 10px;
+	border: 1px dashed var(--karobar-border);
+	text-align: center;
+}
+.karobar-evening-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 10.5px;
+	font-weight: 650;
+	padding: 1px 7px;
+	border-radius: var(--karobar-radius-pill);
+	background: color-mix(in srgb, #6366f1 13%, transparent);
+	color: #6366f1;
+}
+.karobar-task-group.is-drop-target {
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+	outline: 1.5px dashed color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+	outline-offset: 4px;
+}
+.karobar-root button.karobar-heading-add-btn {
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 24px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 6px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+.karobar-root button.karobar-heading-add-btn:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-heading-add-btn svg { width: 14px; height: 14px; }
+.karobar-heading-title-text {
+	color: var(--karobar-text);
+	font-size: 13.5px;
+	font-weight: 700;
+}
+
+/* --- 5. Quick Find Button & Floating Command Palette --- */
+.karobar-root button.karobar-quickfind-btn {
+	height: 34px !important;
+	min-height: 34px !important;
+	padding: 0 11px !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: var(--karobar-radius-md) !important;
+	background-color: var(--karobar-surface-raised) !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	font-size: 12px !important;
+	font-weight: 550 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	flex-shrink: 0;
+}
+.karobar-root button.karobar-quickfind-btn:hover {
+	background-color: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-qf-btn-icon { display: inline-flex; align-items: center; }
+.karobar-qf-btn-icon svg { width: 13px; height: 13px; }
+
+.modal-container.karobar-modal-container.karobar-quickfind-container .modal.karobar-modal-dialog {
+	width: min(500px, calc(100vw - 32px)) !important;
+	max-height: min(72vh, 540px) !important;
+	border-radius: 18px !important;
+}
+.modal-container.karobar-modal-container.karobar-quickfind-container .modal.karobar-modal-dialog > .modal-close-button {
+	display: none !important;
+}
+.modal-container.karobar-modal-container.karobar-quickfind-container .modal.karobar-modal-dialog .modal-content.karobar-modal {
+	padding: 0 !important;
+	overflow: hidden !important;
+}
+.karobar-qf-input-wrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-qf-search-icon {
+	display: inline-flex;
+	color: var(--karobar-text-muted);
+}
+.karobar-qf-search-icon svg { width: 17px; height: 17px; }
+.karobar-quickfind-modal input.karobar-qf-input {
+	flex: 1;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	padding: 4px 0 !important;
+	font-size: 15px !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-quickfind-modal input.karobar-qf-input:focus { outline: none !important; }
+.karobar-qf-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.karobar-quickfind-modal button.karobar-qf-row {
+	width: 100% !important;
+	height: auto !important;
+	min-height: 38px !important;
+	padding: 7px 11px !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: 10px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text) !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 10px !important;
+	text-align: start !important;
+	font-size: 13px !important;
+}
+.karobar-quickfind-modal button.karobar-qf-row.is-active {
+	background-color: color-mix(in srgb, var(--interactive-accent) 13%, var(--karobar-hover)) !important;
+}
+.karobar-qf-row-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+.karobar-qf-row-icon svg { width: 15px; height: 15px; }
+.karobar-qf-row-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 550;
+}
+.karobar-qf-row-badge {
+	font-size: 11px;
+	color: var(--karobar-text-muted);
+	font-weight: 600;
+}
+.karobar-qf-row-type {
+	font-size: 11px;
+	color: var(--karobar-text-faint);
+	padding: 2px 7px;
+	border-radius: 6px;
+	background: var(--karobar-surface-raised);
+}
+.karobar-qf-empty {
+	padding: 28px 12px;
+	text-align: center;
+	color: var(--karobar-text-muted);
+	font-size: 13px;
+}
+
+/* --- 6. Multi-Select, Keyboard Focus & Floating Batch Action Bar --- */
+.karobar-task-row.is-selected {
+	background-color: color-mix(in srgb, var(--interactive-accent) 12%, var(--karobar-surface)) !important;
+	border-color: color-mix(in srgb, var(--interactive-accent) 42%, transparent) !important;
+}
+.karobar-task-row.is-focused {
+	outline: 2px solid color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+	outline-offset: -1px;
+}
+
+.karobar-batch-bar {
+	position: sticky;
+	bottom: 14px;
+	align-self: center;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 16px 14px;
+	padding: 8px 12px;
+	border-radius: 15px;
+	border: 1px solid var(--karobar-border);
+	background: color-mix(in srgb, var(--karobar-surface) 92%, transparent);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+	animation: karobarModalIn 180ms var(--karobar-ease-out);
+}
+.karobar-batch-count {
+	font-size: 12px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: var(--karobar-radius-pill);
+	background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
+	color: var(--interactive-accent);
+}
+.karobar-batch-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.karobar-root button.karobar-batch-btn {
+	height: 30px !important;
+	min-height: 30px !important;
+	padding: 0 10px !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: 9px !important;
+	background-color: var(--karobar-surface-raised) !important;
+	box-shadow: none !important;
+	color: var(--karobar-text) !important;
+	font-size: 12px !important;
+	font-weight: 550 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 5px !important;
+}
+.karobar-root button.karobar-batch-btn svg { width: 13.5px; height: 13.5px; }
+.karobar-root button.karobar-batch-btn:hover { background-color: var(--karobar-hover) !important; }
+.karobar-root button.karobar-batch-btn.is-success {
+	color: var(--karobar-green) !important;
+	border-color: color-mix(in srgb, var(--karobar-green) 35%, transparent) !important;
+	background-color: color-mix(in srgb, var(--karobar-green) 11%, transparent) !important;
+}
+.karobar-root button.karobar-batch-btn.is-danger {
+	color: var(--karobar-red) !important;
+	border-color: color-mix(in srgb, var(--karobar-red) 35%, transparent) !important;
+	background-color: color-mix(in srgb, var(--karobar-red) 10%, transparent) !important;
+}
+.karobar-root button.karobar-batch-close {
+	width: 28px !important;
+	height: 28px !important;
+	min-width: 28px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+}
+.karobar-root button.karobar-batch-close:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+
+@media (max-width: 720px) {
+	.karobar-root button.karobar-quickfind-btn span:last-child { display: none; }
+	.karobar-root button.karobar-quickfind-btn { width: 42px !important; height: 42px !important; padding: 0 !important; justify-content: center !important; }
+	.karobar-task-card-expanded textarea.karobar-inline-notes,
+	.karobar-inline-checklist { padding-inline-start: 0; }
+	.karobar-batch-bar { width: calc(100% - 20px); justify-content: center; }
+}
+
+
+/* ============================================================================
+   16. v1.6.1 REFINEMENTS — Compact Categorized Icon Picker & Collapsible Calendar
+   ============================================================================ */
+
+/* --- Compact Icon Picker --- */
+.karobar-portal-popup.karobar-icon-portal {
+	padding: 8px !important;
+	gap: 6px;
+}
+.karobar-icon-cat-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	overflow-x: visible;
+	gap: 4px;
+	padding-bottom: 6px;
+}
+.karobar-portal-popup button.karobar-icon-cat-pill {
+	flex: 0 1 auto;
+	white-space: nowrap;
+	min-height: 23px !important;
+	padding: 2px 7.5px !important;
+	font-size: 10.5px !important;
+}
+.karobar-icon-scroll-body {
+	max-height: 184px;
+	gap: 6px;
+}
+.karobar-icon-portal .karobar-icon-popover-grid {
+	grid-template-columns: repeat(7, 1fr);
+	gap: 3px;
+}
+.karobar-portal-popup button.karobar-icon-mini-cell {
+	height: 30px !important;
+	min-height: 30px !important;
+	border-radius: 8px !important;
+}
+.karobar-portal-popup button.karobar-icon-mini-cell svg {
+	width: 15px;
+	height: 15px;
+}
+
+/* --- Collapsible Calendar Drawer inside Smart "When" Popover --- */
+.karobar-portal-popup.karobar-when-portal {
+	gap: 4px;
+}
+.karobar-when-presets {
+	padding-bottom: 6px;
+}
+.karobar-portal-popup button.karobar-when-cal-toggle {
+	width: 100% !important;
+	height: auto !important;
+	min-height: 32px !important;
+	padding: 5px 9px !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: 8px !important;
+	background-color: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 9px !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-when-cal-toggle:hover,
+.karobar-portal-popup button.karobar-when-cal-toggle.is-open {
+	background-color: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-when-cal-chev {
+	display: inline-flex;
+	align-items: center;
+	color: var(--karobar-text-faint);
+}
+.karobar-when-cal-chev svg {
+	width: 14px;
+	height: 14px;
+}
+.karobar-when-cal {
+	padding-top: 6px;
+	border-top: 1px solid var(--karobar-border);
+	animation: karobarFadeSlideIn 150ms var(--karobar-ease-out);
+}
+.karobar-when-cal.is-collapsed {
+	display: none;
+}
+
+
+/* ============================================================================
+   17. v1.6.2 BUGFIXES & MOBILE TOUCH POLISH
+   ============================================================================ */
+.karobar-quickfind-modal button.karobar-qf-close-btn {
+	width: 30px !important;
+	height: 30px !important;
+	min-width: 30px !important;
+	padding: 0 !important;
+	border: none !important;
+	border-radius: 8px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex-shrink: 0;
+}
+.karobar-quickfind-modal button.karobar-qf-close-btn:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+
+@media (hover: none) {
+	.karobar-task-card-expanded button.karobar-inline-sub-del {
+		opacity: 0.78;
+	}
+}
+
+
+/* ============================================================================
+   18. v1.7.0 THINGS 3 SIDEBAR HIERARCHY, MOBILE MAGIC PLUS & ROCK-SOLID MOBILE MODALS
+   ============================================================================ */
+
+/* --- 1. Things 3 Sidebar Structure (Areas with nested Projects + Bottom Footer) --- */
+.karobar-sidebar {
+	padding: 0 !important;
+	gap: 0 !important;
+	overflow: hidden !important;
+}
+.karobar-sidebar .karobar-brand-header {
+	padding: 14px 16px 11px;
+	flex-shrink: 0;
+}
+.karobar-sidebar-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 10px 10px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.karobar-nav-group-spaced {
+	margin-top: 6px;
+}
+.karobar-sidebar-divider {
+	height: 1px;
+	background: var(--karobar-border);
+	margin: 8px 6px;
+	flex-shrink: 0;
+}
+
+.karobar-areas-tree {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.karobar-area-tree-block {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.karobar-nav-item.is-area-row {
+	padding: 6px 10px;
+	font-weight: 650;
+}
+.karobar-area-row-label {
+	font-weight: 650;
+}
+.karobar-area-row-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex-shrink: 0;
+}
+.karobar-area-hover-btn {
+	opacity: 0;
+	transition: opacity var(--karobar-dur-fast) ease, background-color var(--karobar-dur-fast) ease !important;
+}
+.karobar-nav-item.is-area-row:hover .karobar-area-hover-btn,
+.karobar-nav-item.is-area-row:focus-within .karobar-area-hover-btn {
+	opacity: 1;
+}
+@media (hover: none) {
+	.karobar-area-hover-btn { opacity: 0.75; }
+}
+
+.karobar-nav-subprojects {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding-inline-start: 16px;
+	margin-inline-start: 10px;
+	border-inline-start: 1px solid color-mix(in srgb, var(--karobar-border) 75%, transparent);
+}
+.karobar-nav-item.is-nested-project {
+	padding: 5.5px 9px;
+	font-size: 13px;
+}
+
+/* Things 3 Pinned Sidebar Footer */
+.karobar-sidebar-footer {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 9px 10px max(10px, env(safe-area-inset-bottom));
+	border-top: 1px solid var(--karobar-border);
+	background: color-mix(in srgb, var(--karobar-surface-raised) 92%, var(--karobar-surface));
+}
+.karobar-root button.karobar-sb-footer-btn {
+	flex: 1;
+	height: 30px !important;
+	min-height: 30px !important;
+	padding: 0 8px !important;
+	margin: 0 !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: 8px !important;
+	background: var(--karobar-surface) !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 5px !important;
+	white-space: nowrap;
+}
+.karobar-root button.karobar-sb-footer-btn:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-sb-footer-ic {
+	display: inline-flex;
+	align-items: center;
+}
+.karobar-sb-footer-ic svg {
+	width: 13px;
+	height: 13px;
+}
+
+/* --- 2. Floating Things 3 "Magic Plus" Button (Mobile Signature) --- */
+.karobar-main {
+	position: relative;
+}
+.karobar-root button.karobar-fab-plus {
+	display: none !important;
+}
+
+@media (max-width: 720px) {
+	/* Clean Things 3 iOS topbar: remove crowded "+ New Task" button, keep menu + search + quick find */
+	.karobar-topbar .karobar-primary-btn {
+		display: none !important;
+	}
+	.karobar-topbar {
+		padding: 8px 12px;
+		gap: 8px;
+		background: var(--karobar-surface);
+	}
+	.karobar-search {
+		min-height: 38px;
+		height: 38px;
+		border-radius: 11px;
+		padding-inline: 12px;
+		font-size: 15px;
+	}
+	.karobar-mobile-nav-toggle {
+		width: 38px;
+		min-width: 38px;
+		height: 38px;
+		border-radius: 11px;
+	}
+	.karobar-root button.karobar-quickfind-btn {
+		width: 38px !important;
+		height: 38px !important;
+		min-height: 38px !important;
+		border-radius: 11px !important;
+	}
+
+	/* Extra bottom padding so last task clears the floating Magic Plus button */
+	.karobar-content {
+		padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
+	}
+
+	/* Iconic Things 3 Floating Blue Circular Magic Plus Button */
+	.karobar-root button.karobar-fab-plus {
+		display: inline-flex !important;
+		position: absolute !important;
+		bottom: max(64px, calc(env(safe-area-inset-bottom) + 56px));
+		inset-inline-end: 20px;
+		z-index: 35;
+		width: 54px !important;
+		height: 54px !important;
+		min-width: 54px !important;
+		min-height: 54px !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		border: none !important;
+		border-radius: 50% !important;
+		background-color: var(--interactive-accent) !important;
+		color: var(--text-on-accent, #ffffff) !important;
+		align-items: center !important;
+		justify-content: center !important;
+		box-shadow:
+			0 8px 24px color-mix(in srgb, var(--interactive-accent) 42%, rgba(0, 0, 0, 0.2)),
+			0 2px 6px rgba(0, 0, 0, 0.14) !important;
+		transition: transform 150ms var(--karobar-ease-spring), filter 150ms ease !important;
+	}
+	.karobar-root button.karobar-fab-plus svg {
+		width: 24px;
+		height: 24px;
+		stroke-width: 2.4;
+	}
+	.karobar-root button.karobar-fab-plus:active {
+		transform: scale(0.91) !important;
+	}
+
+	/* Clean Things 3 mobile task rows */
+	.karobar-task-row {
+		padding: 11px 10px;
+		gap: 11px;
+		border-radius: 12px;
+	}
+	.karobar-task-title {
+		font-size: 15px;
+		line-height: 1.45;
+	}
+	.karobar-area-filter-bar {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		padding-bottom: 4px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	.karobar-area-filter-bar::-webkit-scrollbar { display: none; }
+	.karobar-area-filter-bar .karobar-area-pill-btn {
+		flex: 0 0 auto;
+		white-space: nowrap;
+	}
+}
+
+/* --- 3. Rock-Solid Mobile Modals (Pinned cleanly at TOP above keyboard, NEVER off-screen!) --- */
+@media (max-width: 560px) {
+	.modal-container.karobar-modal-container,
+	.modal-container.karobar-modal-container.karobar-quick-modal-container,
+	.modal-container.karobar-modal-container.karobar-task-modal-container,
+	.modal-container.karobar-modal-container.karobar-area-modal-container,
+	.modal-container.karobar-modal-container.karobar-project-modal-container,
+	.modal-container.karobar-modal-container.karobar-quickfind-container {
+		position: fixed !important;
+		inset: 0 !important;
+		top: 0 !important;
+		left: 0 !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		width: 100vw !important;
+		max-width: 100vw !important;
+		height: var(--karobar-visual-height, 100dvh) !important;
+		max-height: var(--karobar-visual-height, 100dvh) !important;
+		display: flex !important;
+		align-items: flex-start !important;
+		justify-content: center !important;
+		padding: max(12px, env(safe-area-inset-top)) 10px 10px !important;
+		margin: 0 !important;
+		overflow: hidden !important;
+	}
+
+	.modal-container.karobar-modal-container .modal.karobar-modal-dialog,
+	.modal-container.karobar-modal-container.karobar-quick-modal-container .modal.karobar-modal-dialog,
+	.modal-container.karobar-modal-container.karobar-task-modal-container .modal.karobar-modal-dialog,
+	.modal-container.karobar-modal-container.karobar-area-modal-container .modal.karobar-modal-dialog,
+	.modal-container.karobar-modal-container.karobar-project-modal-container .modal.karobar-modal-dialog,
+	.modal-container.karobar-modal-container.karobar-quickfind-container .modal.karobar-modal-dialog {
+		position: relative !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		height: auto !important;
+		max-height: calc(var(--karobar-visual-height, 100dvh) - max(24px, env(safe-area-inset-top) + 12px)) !important;
+		border: 1px solid var(--karobar-border) !important;
+		border-radius: 18px !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		display: flex !important;
+		flex-direction: column !important;
+		overflow: hidden !important;
+	}
+
+	.modal-container.karobar-modal-container .modal.karobar-modal-dialog .modal-content.karobar-modal {
+		flex: 1 1 auto !important;
+		min-height: 0 !important;
+		height: auto !important;
+		max-height: 100% !important;
+		padding: 40px 16px 0 !important;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.modal-container.karobar-modal-container.karobar-quickfind-container .modal.karobar-modal-dialog .modal-content.karobar-modal {
+		padding: 0 !important;
+		overflow: hidden !important;
+	}
+
+	.karobar-modal-footer {
+		margin: 14px -16px 0 !important;
+		padding: 11px 16px 14px !important;
+	}
+}
+
+
+/* ============================================================================
+   19. v1.8.1 MINIMALIST ICON PICKER & CLEAN COLOR PICKER
+       (Preserves vibrant UI colors from v1.7.1)
+   ============================================================================ */
+
+/* --- 1. Ultra-Clean Minimalist Icon Picker (Single Icon Row, Zero Clutter) --- */
+.karobar-portal-popup.karobar-icon-portal {
+	padding: 8px !important;
+	gap: 6px;
+}
+.karobar-icon-cat-bar {
+	display: grid;
+	grid-template-columns: repeat(9, 1fr);
+	gap: 2px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-portal-popup button.karobar-icon-cat-icon-btn {
+	width: 100% !important;
+	height: 26px !important;
+	min-height: 26px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: none !important;
+	border-radius: 7px !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-faint) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease !important;
+}
+.karobar-portal-popup button.karobar-icon-cat-icon-btn svg {
+	width: 14px;
+	height: 14px;
+}
+.karobar-portal-popup button.karobar-icon-cat-icon-btn:hover {
+	background: var(--karobar-hover) !important;
+	color: var(--karobar-text) !important;
+}
+.karobar-portal-popup button.karobar-icon-cat-icon-btn.is-active {
+	background: var(--karobar-surface-raised) !important;
+	color: var(--karobar-text) !important;
+	box-shadow: inset 0 0 0 1px var(--karobar-border) !important;
+}
+.karobar-icon-active-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--karobar-text-muted);
+	padding: 0 4px;
+}
+.karobar-icon-scroll-body {
+	max-height: 176px;
+}
+
+/* --- 2. Clean Minimalist Color Picker Trigger & Popover Grid --- */
+.karobar-modal button.karobar-color-dot-btn {
+	border: 1px solid var(--karobar-border) !important;
+	background-color: var(--karobar-surface-raised) !important;
+}
+.karobar-modal button.karobar-color-dot-btn:hover {
+	background-color: var(--karobar-hover) !important;
+	border-color: var(--karobar-border-hover) !important;
+}
+.karobar-portal-popup .karobar-color-popover-grid {
+	grid-template-columns: repeat(5, 1fr);
+	gap: 7px;
+}
+
+
+/* ============================================================================
+   20. v1.9.0 THINGS 3 CHECKBOX, LOGBOOK REDESIGN & MOBILE KEYBOARD VIEWPORT FIX
+   ============================================================================ */
+
+/* --- 1. Authentic Things 3 Minimal Checkbox (Soft Blue/Slate, No Neon Green) --- */
+.karobar-root button.karobar-checkbox,
+.karobar-modal button.karobar-checkbox {
+	width: 19px !important;
+	height: 19px !important;
+	min-width: 19px !important;
+	min-height: 19px !important;
+	border-radius: 50% !important;
+	border: 1.6px solid color-mix(in srgb, var(--karobar-text-muted) 55%, transparent) !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	transition: border-color 140ms ease, background-color 140ms ease, transform 140ms var(--karobar-ease-spring) !important;
+}
+.karobar-root button.karobar-checkbox.is-mini,
+.karobar-modal button.karobar-checkbox.is-mini {
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px !important;
+	min-height: 16px !important;
+}
+.karobar-root button.karobar-checkbox:hover,
+.karobar-modal button.karobar-checkbox:hover {
+	border-color: var(--karobar-blue) !important;
+	background-color: color-mix(in srgb, var(--karobar-blue) 8%, transparent) !important;
+	transform: scale(1.05);
+}
+.karobar-root button.karobar-checkbox.is-checked,
+.karobar-modal button.karobar-checkbox.is-checked {
+	background: var(--karobar-blue) !important;
+	background-image: none !important;
+	border-color: var(--karobar-blue) !important;
+	box-shadow: none !important;
+}
+.karobar-root button.karobar-checkbox.is-checked::after,
+.karobar-modal button.karobar-checkbox.is-checked::after {
+	display: none !important;
+}
+/* In Logbook, completed checkboxes are calm muted slate like Things 3 */
+.karobar-logbook-group button.karobar-checkbox.is-checked {
+	background: color-mix(in srgb, var(--karobar-text-muted) 68%, transparent) !important;
+	border-color: transparent !important;
+}
+
+/* --- 2. Clean, Serene Completed Rows & Things 3 Logbook Timeline --- */
+.karobar-task-row.is-completed {
+	background: transparent !important;
+	border-color: transparent !important;
+}
+.karobar-task-row.is-completed::before {
+	display: none !important;
+}
+.karobar-task-row.is-completed:hover {
+	background-color: var(--karobar-surface-raised) !important;
+	border-color: var(--karobar-border) !important;
+}
+.karobar-task-row.is-completed .karobar-task-title {
+	color: var(--karobar-text-muted);
+}
+.karobar-done-badge {
+	display: none !important;
+}
+
+.karobar-logbook-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 18px;
+}
+.karobar-logbook-controls {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.karobar-logbook-count-pill {
+	font-size: 11.5px;
+	font-weight: 600;
+	padding: 4px 11px;
+	border-radius: var(--karobar-radius-pill);
+	background: var(--karobar-surface-raised);
+	border: 1px solid var(--karobar-border);
+	color: var(--karobar-text-muted);
+	white-space: nowrap;
+}
+.karobar-logbook-select {
+	min-height: 32px !important;
+	height: 32px !important;
+	font-size: 12px !important;
+	padding-inline: 10px !important;
+}
+
+.karobar-logbook-group {
+	margin-bottom: 22px;
+}
+.karobar-logbook-date-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--karobar-text-muted);
+	padding: 0 4px 7px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid var(--karobar-border);
+}
+.karobar-logbook-date-count {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--karobar-text-faint);
+}
+.karobar-logbook-group .karobar-task-row {
+	padding-block: 8px;
+}
+
+/* --- 3. Inline Quick-Add Bar across Views + Enter/Submit Button --- */
+.karobar-inline-add {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 14px;
+}
+.karobar-inline-add input {
+	flex: 1;
+	min-width: 0;
+	width: 100%;
+	height: 38px;
+	padding: 0 13px;
+	margin-bottom: 0;
+	border-radius: 11px;
+	border: 1px solid var(--karobar-border);
+	background: var(--karobar-surface-raised);
+	color: var(--karobar-text);
+	font-size: 13.5px;
+}
+.karobar-root button.karobar-inline-add-submit {
+	width: 34px !important;
+	height: 34px !important;
+	min-width: 34px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	border: 1px solid var(--karobar-border) !important;
+	border-radius: 9px !important;
+	background: var(--karobar-surface) !important;
+	box-shadow: none !important;
+	color: var(--karobar-text-muted) !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	flex-shrink: 0;
+	transition: background-color var(--karobar-dur-fast) ease, color var(--karobar-dur-fast) ease !important;
+}
+.karobar-root button.karobar-inline-add-submit svg {
+	width: 15px;
+	height: 15px;
+}
+.karobar-root button.karobar-inline-add-submit:hover {
+	background: var(--interactive-accent) !important;
+	border-color: var(--interactive-accent) !important;
+	color: var(--text-on-accent, #ffffff) !important;
+}
+.karobar-root button.karobar-inline-add-submit.is-mini {
+	width: 26px !important;
+	height: 26px !important;
+	min-width: 26px !important;
+	border-radius: 7px !important;
+}
+.karobar-root button.karobar-inline-add-submit.is-mini svg {
+	width: 13px;
+	height: 13px;
+}
+
+/* --- 4. Mobile Keyboard Floating Input Dock (100% Immune to Android/iOS WebView Panning!) --- */
+@media (max-width: 720px) {
+	.karobar-inline-add input {
+		height: 42px;
+		font-size: 16px !important;
+	}
+	.karobar-root button.karobar-inline-add-submit {
+		width: 40px !important;
+		height: 40px !important;
+		min-width: 40px !important;
+		border-radius: 10px !important;
+		background: var(--interactive-accent) !important;
+		border-color: var(--interactive-accent) !important;
+		color: var(--text-on-accent, #ffffff) !important;
+	}
+
+	/* Cleanly hide the floating '+' button whenever typing in search or any input on mobile */
+	body.karobar-mobile-typing .karobar-root button.karobar-fab-plus,
+	body.karobar-has-kb-dock .karobar-root button.karobar-fab-plus {
+		opacity: 0 !important;
+		transform: scale(0.75) !important;
+		pointer-events: none !important;
+	}
+
+	/* Soft dim backdrop behind the docked input while typing on mobile */
+	body.karobar-has-kb-dock .karobar-root::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: 9990;
+		background: rgba(15, 23, 42, 0.28);
+		backdrop-filter: blur(2px);
+		-webkit-backdrop-filter: blur(2px);
+		pointer-events: none;
+	}
+
+	/* Pin the active input row directly inside the guaranteed visible top-middle area above keyboard */
+	.karobar-inline-add.karobar-mobile-kb-docked,
+	.karobar-inline-sub-add.karobar-mobile-kb-docked {
+		position: fixed !important;
+		inset-inline: 12px !important;
+		width: auto !important;
+		z-index: 9999 !important;
+		margin: 0 !important;
+		padding: 8px 10px !important;
+		border-radius: 14px !important;
+		border: 1.5px solid var(--interactive-accent) !important;
+		background: var(--karobar-surface) !important;
+		box-shadow:
+			0 16px 40px rgba(0, 0, 0, 0.24),
+			0 2px 8px rgba(0, 0, 0, 0.08) !important;
+		display: flex !important;
+		align-items: center !important;
+		gap: 8px !important;
+	}
+	.karobar-inline-sub-add.karobar-mobile-kb-docked input.karobar-inline-sub-input {
+		height: 38px !important;
+		font-size: 16px !important;
+		padding: 0 8px !important;
+		background: var(--karobar-surface-raised) !important;
+		border-radius: 9px !important;
+	}
+}
+
+
+/* ============================================================================
+   21. v1.9.3 SCROLLABLE AREA FILTER BAR & REFINED COLOR PICKER GRID
+   ============================================================================ */
+
+/* --- 1. Always-Scrollable Single-Row Area Quick-Filter Bar (Desktop + Mobile) --- */
+.karobar-area-filter-bar {
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	align-items: center;
+	gap: 7px;
+	width: 100%;
+	max-width: 100%;
+	overflow-x: auto !important;
+	overflow-y: hidden !important;
+	padding: 2px 2px 6px;
+	margin: 0 0 14px;
+	scrollbar-width: thin;
+	-webkit-overflow-scrolling: touch;
+}
+.karobar-area-filter-bar::-webkit-scrollbar {
+	height: 4px;
+}
+.karobar-area-filter-bar::-webkit-scrollbar-thumb {
+	background: var(--karobar-border-hover);
+	border-radius: 999px;
+}
+.karobar-area-filter-bar::-webkit-scrollbar-track {
+	background: transparent;
+}
+.karobar-area-filter-bar .karobar-area-pill-btn {
+	flex: 0 0 auto !important;
+	white-space: nowrap !important;
+}
+
+/* --- 2. Balanced, Clean Color Picker Popover (7-Column Neat Layout + Active Label) --- */
+.karobar-portal-popup.karobar-color-portal {
+	padding: 10px !important;
+}
+.karobar-color-popover-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 0 3px 7px;
+	margin-bottom: 7px;
+	border-bottom: 1px solid var(--karobar-border);
+	font-size: 11px;
+}
+.karobar-color-popover-title {
+	font-weight: 700;
+	color: var(--karobar-text-muted);
+}
+.karobar-color-popover-name {
+	font-weight: 600;
+	color: var(--karobar-text);
+}
+.karobar-portal-popup .karobar-color-popover-grid {
+	display: grid !important;
+	grid-template-columns: repeat(7, 1fr) !important;
+	gap: 8px !important;
+	padding: 2px !important;
+	justify-items: center !important;
+	align-items: center !important;
+}
+.karobar-portal-popup button.karobar-color-swatch,
+.karobar-portal-popup label.karobar-color-custom-btn {
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 24px !important;
+	min-height: 24px !important;
+}
