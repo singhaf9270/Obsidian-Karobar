@@ -72,7 +72,6 @@ const DEFAULT_SETTINGS = {
 	showProjectPieProgress: true,
 	accentColor: "",
 	openDashboardOnStartup: false,
-	enableAvakVoiceTyping: true,
 };
 
 // ============================================================================
@@ -264,8 +263,6 @@ const I18N_EN = {
 	yesterday: "Yesterday",
 	earlier: "Earlier",
 	noCompletedTasks: "No completed tasks yet.",
-	avakVoiceTyping: "Avak voice typing",
-	avakVoiceTypingDesc: "Show a microphone button beside Karobar text fields when Avak is installed and enabled.",
 };
 
 const I18N_FA = {
@@ -451,8 +448,6 @@ const I18N_FA = {
 	yesterday: "دیروز",
 	earlier: "پیش‌تر",
 	noCompletedTasks: "هنوز وظیفه‌ای تکمیل نشده است.",
-	avakVoiceTyping: "تایپ صوتی با آواک",
-	avakVoiceTypingDesc: "در صورت نصب و فعال بودن افزونه Avak، کنار فیلدهای متنی کاروبار دکمه میکروفون نمایش داده شود.",
 };
 
 function t(lang, key) { return (lang === "fa" ? I18N_FA[key] : I18N_EN[key]) || key; }
@@ -1670,7 +1665,45 @@ class VaultManager {
 		this.emitChange();
 	}
 }
+function getAvakApi(app) {
+	try {
+		const plugin = app?.plugins?.getPlugin?.("avak");
+		return plugin?.api || window.AvakAPI || null;
+	} catch (e) {
+		return null;
+	}
+}
 
+function attachAvakMic(app, inputEl, lang, cleanupList, options = {}) {
+	const avak = getAvakApi(app);
+	if (!avak || typeof avak.attachToInput !== "function" || !inputEl) return null;
+	let container = options.buttonContainer;
+	if (!container && inputEl.parentElement) {
+		const wrap = document.createElement("div");
+		wrap.className = "karobar-avak-wrap" + (inputEl.tagName === "TEXTAREA" ? " is-textarea" : "") + (inputEl.type === "search" ? " is-search" : "");
+		inputEl.parentElement.insertBefore(wrap, inputEl);
+		wrap.appendChild(inputEl);
+		container = wrap;
+	}
+	const ctrl = avak.attachToInput(inputEl, {
+		uiLanguage: lang,
+		mode: options.mode || "append",
+		buttonClass: "karobar-avak-mic",
+		...options,
+		buttonContainer: container,
+	});
+	if (ctrl && Array.isArray(cleanupList)) {
+		cleanupList.push(() => ctrl.destroy());
+	}
+	return ctrl;
+}
+
+function runAvakCleanups(list) {
+	if (!Array.isArray(list)) return;
+	while (list.length > 0) {
+		try { list.pop()(); } catch (e) {}
+	}
+}
 // ============================================================================
 // 9. MODERN POLISHED MODALS
 // ============================================================================
@@ -1847,6 +1880,7 @@ function setupKarobarModalShell(modal, extraContainerCls, lang) {
 }
 
 function cleanupKarobarModalShell(modal) {
+	runAvakCleanups(modal.avakCleanups);
 	if (modal.keyboardAwareCleanup) { modal.keyboardAwareCleanup(); modal.keyboardAwareCleanup = null; }
 	closeActivePortal();
 	if (modal.containerEl) modal.containerEl.removeClass("karobar-modal-container", "karobar-quick-modal-container", "karobar-task-modal-container", "karobar-area-modal-container", "karobar-project-modal-container", "karobar-quickfind-container");
@@ -1887,16 +1921,18 @@ class QuickEntryModal extends obsidian.Modal {
 		const textFields = contentEl.createDiv({ cls: "karobar-modal-text-fields" });
 		const titleInp = textFields.createEl("input", { type: "text", cls: "karobar-modal-hero-input", placeholder: t(lang, "newTask") });
 		titleInp.oninput = () => (title = titleInp.value);
+		this.avakCleanups = [];
+		attachAvakMic(this.app, titleInp, lang, this.avakCleanups);
 		window.setTimeout(() => titleInp.focus(), 20);
 
 		const notesTa = textFields.createEl("textarea", { cls: "karobar-modal-notes", placeholder: t(lang, "notesPlaceholder"), rows: 2 });
 		notesTa.oninput = () => (notes = notesTa.value);
-
+		attachAvakMic(this.app, notesTa, lang, this.avakCleanups);
 		const fTags = textFields.createDiv({ cls: "karobar-field" });
 		fTags.createEl("label", { text: t(lang, "tags") });
 		const tInp = fTags.createEl("input", { type: "text", cls: "karobar-input", placeholder: t(lang, "tagsHint") });
 		tInp.oninput = () => (tagsRaw = tInp.value);
-
+		attachAvakMic(this.app, tInp, lang, this.avakCleanups);
 		const optionsFields = contentEl.createDiv({ cls: "karobar-modal-options-fields" });
 
 		const dateGrid = optionsFields.createDiv({ cls: "karobar-form-grid-2" });
@@ -1979,7 +2015,8 @@ class TaskEditModal extends obsidian.Modal {
 		});
 		const titleInp = heroRow.createEl("input", { type: "text", cls: "karobar-modal-hero-input", value: this.task.title });
 		titleInp.oninput = () => (this.task.title = titleInp.value);
-
+		this.avakCleanups = [];
+		attachAvakMic(this.app, titleInp, lang, this.avakCleanups, { buttonContainer: heroRow });
 		const tabBar = contentEl.createDiv({ cls: "karobar-modal-tabs" });
 		const body = contentEl.createDiv({ cls: "karobar-modal-tab-body" });
 
@@ -2008,7 +2045,7 @@ class TaskEditModal extends obsidian.Modal {
 				const notesTa = textFields.createEl("textarea", { cls: "karobar-modal-notes", placeholder: t(lang, "notesPlaceholder"), rows: 3 });
 				notesTa.value = this.task.notes || "";
 				notesTa.oninput = () => (this.task.notes = notesTa.value);
-
+				attachAvakMic(this.app, notesTa, lang, this.avakCleanups);
 				const optionsFields = body.createDiv({ cls: "karobar-modal-options-fields" });
 				const dateCard = optionsFields;
 				const datesGrid = dateCard.createDiv({ cls: "karobar-form-grid-3" });
@@ -2075,7 +2112,7 @@ class TaskEditModal extends obsidian.Modal {
 				fTags.createEl("label", { text: t(lang, "tags") });
 				const tInp = fTags.createEl("input", { type: "text", cls: "karobar-input", value: this.task.tags.join(", "), placeholder: t(lang, "tagsHint") });
 				tInp.oninput = () => (this.task.tags = tInp.value.split(",").map((s) => s.trim()).filter(Boolean));
-
+				attachAvakMic(this.app, tInp, lang, this.avakCleanups);
 				const fEst = row1.createDiv({ cls: "karobar-field" });
 				fEst.createEl("label", { text: t(lang, "estimatedMinutes") });
 				const eInp = fEst.createEl("input", { type: "number", cls: "karobar-input", value: this.task.estimatedMinutes ? String(this.task.estimatedMinutes) : "" });
@@ -2112,7 +2149,7 @@ class TaskEditModal extends obsidian.Modal {
 				const addBtn = addRow.createEl("button", { type: "button", cls: "karobar-checklist-add-btn" });
 				obsidian.setIcon(addBtn, "plus");
 				addBtn.onclick = addChecklist;
-
+				attachAvakMic(this.app, newItemInput, lang, this.avakCleanups, { buttonContainer: addRow });
 				const optionsFields = body.createDiv({ cls: "karobar-modal-options-fields" });
 				const recCard = optionsFields;
 				const selectRow = recCard.createDiv({ cls: "karobar-form-grid-2" });
@@ -2217,7 +2254,8 @@ class ProjectModal extends obsidian.Modal {
 		const iconBtn = createPortalIconButton(heroRow, lang, icon, color, (v) => (icon = v));
 		const titleInp = heroRow.createEl("input", { type: "text", cls: "karobar-modal-hero-input", value: title, placeholder: t(lang, "newProject") });
 		titleInp.oninput = () => (title = titleInp.value);
-		createCompactColorButton(heroRow, lang, color, (hex) => { color = hex; iconBtn.setColor(hex); });
+		this.avakCleanups = [];
+				attachAvakMic(this.app, titleInp, lang, this.avakCleanups, { buttonContainer: heroRow });		createCompactColorButton(heroRow, lang, color, (hex) => { color = hex; iconBtn.setColor(hex); });
 		window.setTimeout(() => titleInp.focus(), 20);
 
 		const textFields = contentEl.createDiv({ cls: "karobar-modal-text-fields" });
@@ -2227,7 +2265,8 @@ class ProjectModal extends obsidian.Modal {
 		const fH = textFields.createDiv({ cls: "karobar-field" }); fH.createEl("label", { text: t(lang, "heading") });
 		const hInp = fH.createEl("input", { type: "text", cls: "karobar-input", value: headingsRaw, placeholder: lang === "fa" ? "فاز ۱، فاز ۲" : "Phase 1, Phase 2" });
 		hInp.oninput = () => (headingsRaw = hInp.value);
-
+		attachAvakMic(this.app, hInp, lang, this.avakCleanups);
+		attachAvakMic(this.app, notesTa, lang, this.avakCleanups);
 		const card = contentEl.createDiv({ cls: "karobar-modal-options-fields" });
 		const g1 = card.createDiv({ cls: this.settings.enableProjectStatus ? "karobar-form-grid-2" : "karobar-field" });
 		const fArea = this.settings.enableProjectStatus ? g1.createDiv({ cls: "karobar-field" }) : g1;
@@ -2282,12 +2321,14 @@ class AreaModal extends obsidian.Modal {
 		const iconBtn = createPortalIconButton(heroRow, lang, icon, color, (v) => (icon = v));
 		const titleInp = heroRow.createEl("input", { type: "text", cls: "karobar-modal-hero-input", value: title, placeholder: t(lang, "newArea") });
 		titleInp.oninput = () => (title = titleInp.value);
+		this.avakCleanups = [];
+		attachAvakMic(this.app, titleInp, lang, this.avakCleanups, { buttonContainer: heroRow });
 		createCompactColorButton(heroRow, lang, color, (hex) => { color = hex; iconBtn.setColor(hex); });
 		window.setTimeout(() => titleInp.focus(), 20);
 
 		const notesTa = contentEl.createEl("textarea", { cls: "karobar-modal-notes", placeholder: t(lang, "notesPlaceholder"), rows: 2 });
 		notesTa.value = description; notesTa.oninput = () => (description = notesTa.value);
-
+		attachAvakMic(this.app, notesTa, lang, this.avakCleanups);
 		const footer = contentEl.createDiv({ cls: "karobar-modal-footer" });
 		footer.createEl("button", { type: "button", text: t(lang, "cancel") }).onclick = () => this.close();
 		footer.createEl("button", { type: "button", text: t(lang, "save"), cls: "mod-cta" }).onclick = submit;
@@ -2320,7 +2361,10 @@ class QuickFindModal extends obsidian.Modal {
 			cls: "karobar-qf-input",
 			placeholder: t(lang, "quickFindPlaceholder"),
 		});
+		this.avakCleanups = [];
+		attachAvakMic(this.app, input, lang, this.avakCleanups, { buttonContainer: inputWrap, mode: "replace" });
 		const qfCloseBtn = inputWrap.createEl("button", { type: "button", cls: "karobar-qf-close-btn", title: t(lang, "cancel") });
+		
 		obsidian.setIcon(qfCloseBtn, "x");
 		qfCloseBtn.onclick = () => this.close();
 		const listEl = contentEl.createDiv({ cls: "karobar-qf-list" });
@@ -2687,6 +2731,7 @@ class KarobarView extends obsidian.ItemView {
 		this.selectedTaskIds = new Set(); this.lastClickedTaskId = null;
 		this.focusedTaskId = null; this.visibleTaskIds = [];
 		this.focusQuickAddKey = null; this.focusInlineSubAdd = null;
+		this.avakCleanups = [];
 	}
 	getViewType() { return VIEW_TYPE_KAROBAR; }
 	getDisplayText() { return t(this.plugin.settings.language, "appTitle"); }
@@ -2799,6 +2844,7 @@ class KarobarView extends obsidian.ItemView {
 	async onClose() {
 		await this.flushInlineDraft(false);
 		if (this._onKeyDown) document.removeEventListener("keydown", this._onKeyDown);
+		runAvakCleanups(this.avakCleanups);
 		if (this.unsubscribe) this.unsubscribe();
 	}
 
@@ -2846,7 +2892,7 @@ class KarobarView extends obsidian.ItemView {
 		}
 		const searchInput = topBar.createEl("input", { type: "search", placeholder: t(lang, "searchPlaceholder"), cls: "karobar-search", value: this.searchQuery });
 		searchInput.oninput = () => { this.searchQuery = searchInput.value.toLowerCase(); this.renderContentOnly(contentWrap); };
-
+		attachAvakMic(this.app, searchInput, lang, null, { mode: "replace" });
 		const qfBtn = topBar.createEl("button", { type: "button", cls: "karobar-quickfind-btn", title: `${t(lang, "quickFind")} (/)` });
 		obsidian.setIcon(qfBtn.createSpan({ cls: "karobar-qf-btn-icon" }), "command");
 		qfBtn.createSpan({ text: t(lang, "quickFind") });
@@ -3004,8 +3050,9 @@ class KarobarView extends obsidian.ItemView {
 		obsidian.setIcon(addBtn, "corner-down-left");
 		addBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); });
 		addBtn.onclick = submitNow;
-
-		inp.addEventListener("keydown", async (e) => {
+		attachAvakMic(this.app, inp, this.plugin.settings.language, this.avakCleanups, {
+			buttonContainer: wrap,
+		});		inp.addEventListener("keydown", async (e) => {
 			if (e.key === "Enter" && inp.value.trim()) {
 				e.preventDefault();
 				e.stopPropagation();
@@ -3064,6 +3111,7 @@ class KarobarView extends obsidian.ItemView {
 	renderContentOnly(container) {
 		this.visibleTaskIds = [];
 		container.empty();
+		runAvakCleanups(this.avakCleanups);
 		switch (this.plugin.navState.section) {
 			case "inbox": this.renderInbox(container); break;
 			case "today": this.renderToday(container); break;
@@ -3288,6 +3336,7 @@ class KarobarView extends obsidian.ItemView {
 			e.stopPropagation();
 			openFloatingPortal(addHeadBtn, lang, (popup, close) => {
 				const inp = popup.createEl("input", { type: "text", cls: "karobar-input", placeholder: t(lang, "addHeadingPlaceholder") });
+				attachAvakMic(this.app, inp, lang, null);
 				const row = popup.createDiv({ cls: "karobar-dp-footer" });
 				const saveH = async () => {
 					if (!inp.value.trim()) return;
@@ -3672,7 +3721,7 @@ class KarobarView extends obsidian.ItemView {
 			if (e.key === "Enter") { e.preventDefault(); await this.collapseExpandedCard(); }
 			else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); await this.collapseExpandedCard(); }
 		});
-
+		attachAvakMic(this.app, titleInp, lang, this.avakCleanups, { buttonContainer: topRow });
 		const closeBtn = topRow.createEl("button", { type: "button", cls: "karobar-inline-close-btn", title: t(lang, "save") });
 		obsidian.setIcon(closeBtn, "chevron-up");
 		closeBtn.onclick = async (e) => { e.stopPropagation(); await this.collapseExpandedCard(); };
@@ -3685,6 +3734,7 @@ class KarobarView extends obsidian.ItemView {
 		});
 		notesTa.value = this.inlineDraft.notes;
 		notesTa.oninput = () => { if (this.inlineDraft) this.inlineDraft.notes = notesTa.value; };
+		attachAvakMic(this.app, notesTa, lang, this.avakCleanups);
 		notesTa.addEventListener("keydown", async (e) => {
 			if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); await this.collapseExpandedCard(); }
 		});
@@ -3733,7 +3783,7 @@ class KarobarView extends obsidian.ItemView {
 		obsidian.setIcon(addSubSubmitBtn, "corner-down-left");
 		addSubSubmitBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); });
 		addSubSubmitBtn.onclick = (e) => { e.stopPropagation(); submitSubNow(); };
-
+		attachAvakMic(this.app, addSubInp, lang, this.avakCleanups, { buttonContainer: addSubRow });
 		addSubInp.addEventListener("keydown", async (e) => {
 			if (e.key === "Enter" && addSubInp.value.trim()) {
 				e.preventDefault(); e.stopPropagation();
@@ -3869,6 +3919,7 @@ class KarobarView extends obsidian.ItemView {
 			await this.flushInlineDraft(false);
 			openFloatingPortal(tagsBtn, lang, (popup, close) => {
 				const inp = popup.createEl("input", { type: "text", cls: "karobar-input", placeholder: t(lang, "addTagPlaceholder") });
+				attachAvakMic(this.app, inp, lang, null);
 				inp.addEventListener("keydown", async (ev) => {
 					if (ev.key === "Enter" && inp.value.trim()) {
 						ev.preventDefault();
@@ -4113,7 +4164,7 @@ class KarobarSettingTab extends obsidian.PluginSettingTab {
 		);
 		new obsidian.Setting(containerEl).setName(t(lang, "language")).addDropdown((dd) =>
 			dd.addOption("fa", "فارسی (RTL)").addOption("en", "English (LTR)").setValue(s.language)
-				.onChange(async (v) => { s.language = v; await this.plugin.saveSettings(); this.plugin.refreshAvakVoiceTyping(); this.display(); })
+				.onChange(async (v) => { s.language = v; await this.plugin.saveSettings(); this.display(); })
 		);
 		new obsidian.Setting(containerEl).setName(t(lang, "calendarType")).addDropdown((dd) =>
 			dd.addOption("jalali", t(lang, "jalali")).addOption("gregorian", t(lang, "gregorian")).setValue(s.calendarType)
@@ -4136,12 +4187,6 @@ class KarobarSettingTab extends obsidian.PluginSettingTab {
 			.addToggle((tg) => tg.setValue(s.enableInlineExpand !== false).onChange(async (v) => { s.enableInlineExpand = v; await this.plugin.saveSettings(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "showProjectPieProgress")).setDesc(t(lang, "showProjectPieProgressDesc"))
 			.addToggle((tg) => tg.setValue(s.showProjectPieProgress !== false).onChange(async (v) => { s.showProjectPieProgress = v; await this.plugin.saveSettings(); }));
-		new obsidian.Setting(containerEl).setName(t(lang, "avakVoiceTyping")).setDesc(t(lang, "avakVoiceTypingDesc"))
-			.addToggle((tg) => tg.setValue(s.enableAvakVoiceTyping !== false).onChange(async (v) => {
-				s.enableAvakVoiceTyping = v;
-				await this.plugin.saveSettings();
-				if (v) this.plugin.setupAvakVoiceTyping(); else this.plugin.teardownAvakVoiceTyping();
-			}));
 		new obsidian.Setting(containerEl).setName(t(lang, "showAreaButtonsOnTasks")).setDesc(t(lang, "showAreaButtonsOnTasksDesc"))
 			.addToggle((tg) => tg.setValue(s.showAreaButtonsOnTasks).onChange(async (v) => { s.showAreaButtonsOnTasks = v; await this.plugin.saveSettings(); }));
 		new obsidian.Setting(containerEl).setName(t(lang, "showAreaFilterBar")).setDesc(t(lang, "showAreaFilterBarDesc"))
@@ -4324,9 +4369,6 @@ class KarobarPlugin extends obsidian.Plugin {
 		this.addCommand({ id: "karobar-new-project", name: "Create New Project", callback: () => new ProjectModal(this.app, this.vaultManager, this.settings).open() });
 		this.addCommand({ id: "karobar-quick-find", name: "Quick Find (Jump to Task / Project / Area)", hotkeys: [{ modifiers: ["Mod", "Shift"], key: "k" }], callback: () => new QuickFindModal(this.app, this).open() });
 		this.addSettingTab(new KarobarSettingTab(this.app, this));
-		this.registerEvent(this.app.workspace.on("avak:api-ready", () => this.setupAvakVoiceTyping()));
-		this.registerEvent(this.app.workspace.on("avak:api-unavailable", () => this.teardownAvakVoiceTyping()));
-		this.app.workspace.onLayoutReady(() => this.setupAvakVoiceTyping());
 
 		this.app.workspace.onLayoutReady(async () => {
 			await this.vaultManager.initializeVaultStructure();
@@ -4414,91 +4456,10 @@ class KarobarPlugin extends obsidian.Plugin {
 		this.registerEvent(this.app.vault.on("rename", onFileChange));
 	}
 	onunload() {
-		this.teardownAvakVoiceTyping();
 		closeActivePortal();
 		document.body.classList.remove("karobar-animations-disabled");
 		this.app.workspace.detachLeavesOfType(VIEW_TYPE_KAROBAR);
 		this.app.workspace.detachLeavesOfType(VIEW_TYPE_KAROBAR_SIDEBAR);
-	}
-
-	setupAvakVoiceTyping() {
-		if (this.settings.enableAvakVoiceTyping === false) { this.teardownAvakVoiceTyping(); return; }
-		const api = this.app.plugins?.plugins?.["voice-type"]?.api || window.AvakPlugins?.avak;
-		if (!api || api.version < 3 || typeof api.attachToInput !== "function") return;
-		if (this._avakObserver && this._avakApi === api) return;
-		this.teardownAvakVoiceTyping();
-		this._avakApi = api;
-		this._avakInputControllers = new Map();
-		const selector = [
-			".karobar-root input[type='text']", ".karobar-root input[type='search']", ".karobar-root textarea",
-			".karobar-modal-container input[type='text']", ".karobar-modal-container input[type='search']", ".karobar-modal-container textarea",
-			".karobar-portal-popup input[type='text']", ".karobar-portal-popup textarea",
-		].join(",");
-		const attach = (input) => {
-			if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
-			if (!input.isConnected || input.disabled || input.readOnly || input.classList.contains("karobar-dp-input")) return;
-			if (this._avakInputControllers.has(input)) return;
-			const button = input.ownerDocument.createElement("button");
-			button.type = "button";
-			button.className = "karobar-avak-mic-btn";
-			button.textContent = "🎙";
-			button.title = this.settings.language === "fa" ? "شروع تایپ صوتی با آواک" : "Start voice typing with Avak";
-			button.setAttribute("aria-label", button.title);
-			button.addEventListener("pointerdown", (event) => event.preventDefault());
-			input.insertAdjacentElement("afterend", button);
-			try {
-				const controller = api.attachToInput(input, {
-					button,
-					language: this.settings.language === "fa" ? "fa" : "en",
-					buttonText: "🎙",
-					stopButtonText: "■",
-					title: this.settings.language === "fa" ? "شروع تایپ صوتی با آواک" : "Start voice typing with Avak",
-					stopTitle: this.settings.language === "fa" ? "توقف تایپ صوتی" : "Stop voice typing",
-					onStateChange: (state) => button.classList.toggle("is-recording", state === "recording"),
-					onError: (error) => new obsidian.Notice((this.settings.language === "fa" ? "خطای آواک: " : "Avak: ") + error),
-				});
-				this._avakInputControllers.set(input, controller);
-			} catch (error) {
-				button.remove();
-				console.warn("Karobar: could not attach Avak to a text field.", error);
-			}
-		};
-		const scan = (node) => {
-			if (!node || node.nodeType !== 1) return;
-			if (node.matches?.(selector)) attach(node);
-			node.querySelectorAll?.(selector).forEach(attach);
-		};
-		scan(document.body);
-		this._avakObserver = new MutationObserver((mutations) => {
-			for (const mutation of mutations) {
-				mutation.addedNodes.forEach(scan);
-				for (const [input, controller] of this._avakInputControllers) {
-					if (!input.isConnected) {
-						controller.destroy();
-						controller.button?.remove();
-						this._avakInputControllers.delete(input);
-					}
-				}
-			}
-		});
-		this._avakObserver.observe(document.body, { childList: true, subtree: true });
-	}
-
-	teardownAvakVoiceTyping() {
-		if (this._avakObserver) { this._avakObserver.disconnect(); this._avakObserver = null; }
-		if (this._avakInputControllers) {
-			for (const controller of this._avakInputControllers.values()) {
-				controller.destroy();
-				controller.button?.remove();
-			}
-			this._avakInputControllers.clear();
-		}
-		this._avakApi = null;
-	}
-
-	refreshAvakVoiceTyping() {
-		this.teardownAvakVoiceTyping();
-		this.setupAvakVoiceTyping();
 	}
 
 	syncAnimationClass() {
@@ -4549,3 +4510,5 @@ class KarobarPlugin extends obsidian.Plugin {
 }
 
 module.exports = KarobarPlugin;
+
+/* nosourcemap */
