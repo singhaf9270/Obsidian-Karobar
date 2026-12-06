@@ -3324,7 +3324,9 @@ body.karobar-animations-disabled .karobar-portal-popup * {
 
 	/* Pin the active input row directly inside the guaranteed visible top-middle area above keyboard */
 	.karobar-inline-add.karobar-mobile-kb-docked,
-	.karobar-inline-sub-add.karobar-mobile-kb-docked {
+	.karobar-inline-sub-add.karobar-mobile-kb-docked,
+	.karobar-inline-card-top.karobar-mobile-kb-docked,
+	.karobar-inline-sub-row.karobar-mobile-kb-docked {
 		position: fixed;
 		inset-inline: 12px;
 		width: auto;
@@ -3341,12 +3343,17 @@ body.karobar-animations-disabled .karobar-portal-popup * {
 		align-items: center;
 		gap: 8px;
 	}
-	.karobar-inline-sub-add.karobar-mobile-kb-docked input.karobar-inline-sub-input {
+	.karobar-inline-sub-add.karobar-mobile-kb-docked input.karobar-inline-sub-input,
+	.karobar-inline-sub-row.karobar-mobile-kb-docked input.karobar-inline-sub-input,
+	.karobar-inline-card-top.karobar-mobile-kb-docked input.karobar-inline-title-input {
 		height: 38px;
 		font-size: 16px;
 		padding: 0 8px;
 		background: var(--karobar-surface-raised);
 		border-radius: 9px;
+	}
+	.karobar-inline-card-top:not(.karobar-mobile-kb-docked) .karobar-inline-title-submit {
+		display: none;
 	}
 }
 
@@ -3474,4 +3481,7 @@ body.karobar-animations-disabled .karobar-portal-popup * {
 [dir="rtl"] .karobar-avak-wrap > .karobar-avak-mic {
 	left: 5px;
 	right: auto;
+}
+.karobar-inline-title-submit {
+	display: none;
 }

@@ -3715,13 +3715,18 @@ class KarobarView extends obsidian.ItemView {
 			cls: "karobar-inline-title-input",
 			value: this.inlineDraft.title,
 			placeholder: t(lang, "title"),
+			enterkeyhint: "done",
 		});
 		titleInp.oninput = () => { if (this.inlineDraft) this.inlineDraft.title = titleInp.value; };
 		titleInp.addEventListener("keydown", async (e) => {
-			if (e.key === "Enter") { e.preventDefault(); await this.collapseExpandedCard(); }
+			if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); await this.collapseExpandedCard(); }
 			else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); await this.collapseExpandedCard(); }
 		});
 		attachAvakMic(this.app, titleInp, lang, this.avakCleanups, { buttonContainer: topRow });
+		const titleSubmitBtn = topRow.createEl("button", { type: "button", cls: "karobar-inline-add-submit is-mini karobar-inline-title-submit", title: t(lang, "save") });
+		obsidian.setIcon(titleSubmitBtn, "check");
+		titleSubmitBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); });
+		titleSubmitBtn.onclick = async (e) => { e.stopPropagation(); await this.collapseExpandedCard(); };
 		const closeBtn = topRow.createEl("button", { type: "button", cls: "karobar-inline-close-btn", title: t(lang, "save") });
 		obsidian.setIcon(closeBtn, "chevron-up");
 		closeBtn.onclick = async (e) => { e.stopPropagation(); await this.collapseExpandedCard(); };
@@ -4400,7 +4405,7 @@ class KarobarPlugin extends obsidian.Plugin {
 			document.body.classList.toggle("karobar-mobile-typing", anyInputFocused);
 
 			const targetRow = anyInputFocused
-				? active.closest(".karobar-inline-add, .karobar-inline-sub-add")
+				? active.closest(".karobar-inline-add, .karobar-inline-sub-add, .karobar-inline-card-top, .karobar-inline-sub-row")
 				: null;
 
 			if (!targetRow) {

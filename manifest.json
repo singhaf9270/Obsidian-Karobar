@@ -1,7 +1,7 @@
 {
   "id": "karobar",
   "name": "Karobar",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minAppVersion": "1.5.0",
   "description": "A minimal, bilingual (Persian/English) task, project, and area management plugin inspired by Things 3. Built natively on Markdown, it supports both Jalali and Gregorian calendars.",
   "author": "saeedghobadi",
