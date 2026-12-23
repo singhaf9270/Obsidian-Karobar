@@ -144,7 +144,7 @@ If you find Karobar useful, you can support its continued development and follow
 
 ### Support the developer
 
-If you would like to support the development of Karobar and other free Obsidian tools, you can contribute through [Reymit](https://reymit.ir/singhaf9270).
+If you would like to support the development of Karobar and other free Obsidian tools, you can contribute through [Reymit](https://ble.ir/obsidiandonate/).
 
 **Developer:** [Saeed Ghobadi](https://github.com/saeedghobadi)
 
